@@ -1,0 +1,32 @@
+.rough-patch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rough-patch__svg,
+.rough-patch__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.94;
+  transition: opacity var(--motion-subtle) ease-out;
+}
+
+.rough-patch__svg {
+  overflow: visible;
+  filter: drop-shadow(0 3px 8px color-mix(in srgb, var(--cloth-shadow) 45%, transparent));
+}
+
+.rough-patch__image {
+  object-fit: fill;
+}
+
+.rough-patch__content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}

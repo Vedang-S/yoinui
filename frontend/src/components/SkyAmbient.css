@@ -1,0 +1,165 @@
+.sky-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sky-ambient__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sky-ambient__layer {
+  will-change: transform;
+}
+
+.sky-ambient__twinkle {
+  opacity: var(--twinkle-min, 0.2);
+  animation: sky-twinkle var(--twinkle-dur, 7s) ease-in-out
+    var(--twinkle-delay, 0s) infinite alternate;
+}
+
+.sky-ambient__constellation {
+  opacity: 0;
+  animation: constellation-slot-life var(--constellation-dur, 30s) ease-in-out
+    var(--constellation-delay, 0s) 1 both;
+}
+
+.sky-ambient__mask-edge {
+  stroke-dasharray: 101 105;
+  stroke-dashoffset: 101;
+  animation: constellation-edge-life var(--edge-dur, 30s) linear
+    var(--edge-delay, 0s) 1 both;
+}
+
+.sky-ambient__shooting-star {
+  stroke-dasharray: 24 115;
+  stroke-dashoffset: 24;
+  opacity: 0;
+  animation: curved-meteor-head var(--meteor-duration, 2400ms)
+    cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sky-ambient__shooting-tail {
+  stroke-dasharray: 40 115;
+  stroke-dashoffset: 40;
+  opacity: 0;
+  animation: curved-meteor-tail var(--meteor-duration, 2400ms)
+    cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes sky-twinkle {
+  0% {
+    opacity: var(--twinkle-min, 0.16);
+  }
+  100% {
+    opacity: var(--twinkle-max, 0.48);
+  }
+}
+
+@keyframes constellation-slot-life {
+  0% {
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--constellation-base-op, 0.24);
+  }
+  34% {
+    opacity: calc(var(--constellation-base-op, 0.24) * 1.14);
+  }
+  58% {
+    opacity: calc(var(--constellation-base-op, 0.24) * 0.8);
+  }
+  80% {
+    opacity: var(--constellation-base-op, 0.24);
+  }
+  95% {
+    opacity: 0.04;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes constellation-edge-life {
+  0% {
+    stroke-dashoffset: 101;
+  }
+  4% {
+    stroke-dashoffset: 101;
+  }
+  20% {
+    stroke-dashoffset: 0;
+  }
+  72% {
+    stroke-dashoffset: 0;
+  }
+  88% {
+    stroke-dashoffset: -102;
+  }
+  100% {
+    stroke-dashoffset: -102;
+  }
+}
+
+@keyframes curved-meteor-head {
+  0% {
+    stroke-dashoffset: 24;
+    opacity: 0;
+  }
+  14% {
+    opacity: 0.56;
+  }
+  72% {
+    opacity: 0.42;
+  }
+  100% {
+    stroke-dashoffset: -104;
+    opacity: 0;
+  }
+}
+
+@keyframes curved-meteor-tail {
+  0% {
+    stroke-dashoffset: 40;
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.28;
+  }
+  76% {
+    opacity: 0.16;
+  }
+  100% {
+    stroke-dashoffset: -102;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-ambient__twinkle {
+    animation: none;
+    opacity: var(--twinkle-max, 0.32);
+  }
+
+  .sky-ambient__constellation {
+    animation: none;
+    opacity: var(--constellation-base-op, 0.24);
+  }
+
+  .sky-ambient__constellation > g {
+    mask: none;
+  }
+
+  .sky-ambient__mask-edge {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .sky-ambient__shooting-star-group {
+    display: none;
+  }
+}

@@ -1,0 +1,117 @@
+.day-memory {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 22px;
+  padding-bottom: 24px;
+}
+
+.day-memory__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.day-memory__action {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--thread-gold);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity var(--motion-subtle) ease-out;
+}
+
+.day-memory__action:hover {
+  opacity: 0.85;
+}
+
+.day-memory__header {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: flex-start;
+  padding-left: 4px;
+  transform: rotate(var(--tilt-header));
+  transform-origin: left center;
+}
+
+.day-memory__title {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: clamp(2.4rem, 9vw, 3.1rem);
+  font-weight: 400;
+  line-height: 0.96;
+  color: var(--thread);
+}
+
+.day-memory__year {
+  align-self: flex-start;
+  margin: 6px 0 0 4px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+  color: var(--thread-soft);
+}
+
+.day-memory__star-wrap {
+  display: flex;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.day-memory__status {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: var(--thread-soft);
+}
+
+.day-memory__error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.day-memory__error-text {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--thread);
+}
+
+.day-memory__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.day-memory__text {
+  margin: 0;
+  max-width: 65ch;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--thread);
+}
+
+.day-memory__media {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}

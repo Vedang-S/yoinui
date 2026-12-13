@@ -1,0 +1,77 @@
+.unroll-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background-color: var(--cloth);
+  outline: none;
+  animation: cloth-unroll 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.unroll-sheet__crease {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 28px;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: 0 12px 24px -4px var(--cloth-shadow);
+  animation: cloth-crease 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.unroll-sheet__scroll {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: clip;
+  display: flex;
+  justify-content: center;
+  padding:
+    max(20px, env(safe-area-inset-top))
+    max(20px, env(safe-area-inset-right))
+    max(28px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+}
+
+.unroll-sheet__frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  min-height: 100%;
+}
+
+@keyframes cloth-unroll {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0% 0);
+  }
+}
+
+@keyframes cloth-crease {
+  0% {
+    transform: translateY(0);
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(100vh);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unroll-sheet,
+  .unroll-sheet__crease {
+    animation: none;
+  }
+
+  .unroll-sheet__crease {
+    display: none;
+  }
+}

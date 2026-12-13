@@ -1,0 +1,16 @@
+# AI & agent instructions, skills, and tooling
+AGENTS.md
+DESIGN.md
+CLAUDE.md
+skills-lock.json
+.agents/
+.codex/
+.impeccable/
+.claude/
+.cursor/
+.gemini/
+
+# Dependencies & logs
+node_modules/
+*.log
+.DS_Store

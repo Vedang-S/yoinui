@@ -1,0 +1,80 @@
+.stitched-star {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 2px;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--motion-subtle) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.stitched-star--static {
+  cursor: default;
+  min-width: auto;
+  min-height: auto;
+  padding: 0;
+}
+
+.stitched-star__svg {
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.stitched-star__day {
+  position: absolute;
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--thread-soft);
+  pointer-events: none;
+  user-select: none;
+}
+
+.stitched-star__day--bottom {
+  left: 50%;
+  top: calc(100% - 7px);
+  transform: translateX(-50%) rotate(var(--tilt-star-note));
+}
+
+.stitched-star__day--bottom-right {
+  left: calc(100% - 10px);
+  top: calc(100% - 13px);
+  transform: rotate(var(--tilt-star-note));
+}
+
+.stitched-star__day--bottom-left {
+  right: calc(100% - 10px);
+  top: calc(100% - 13px);
+  transform: rotate(calc(var(--tilt-star-note) * -1));
+}
+
+.stitched-star:hover {
+  transform: scale(1.06);
+}
+
+.stitched-star--static:hover {
+  transform: none;
+}
+
+.stitched-star:active {
+  transform: scale(0.95);
+}
+
+.stitched-star--static:active {
+  transform: none;
+}
+
+.stitched-star:focus-visible {
+  outline: 2px solid var(--thread-gold);
+  outline-offset: 4px;
+}

@@ -1,0 +1,34 @@
+.sky-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: var(--cloth);
+  overflow: hidden;
+  transition: background-color var(--motion-subtle) ease-out;
+}
+
+.sky-background--contained {
+  position: absolute;
+}
+
+.sky-background__texture {
+  position: absolute;
+  inset: 0;
+  background-position: 0 0;
+}
+
+.sky-background__scrim {
+  position: absolute;
+  inset: 0;
+}
+
+.sky-background__folds {
+  position: absolute;
+  inset: 0;
+  box-shadow:
+    inset 16px 26px 54px -16px var(--cloth-shadow),
+    inset -24px -42px 64px -16px var(--cloth-shadow),
+    inset -8px 12px 32px -18px var(--cloth-shadow),
+    inset 12px -10px 34px -18px var(--cloth-shadow);
+}

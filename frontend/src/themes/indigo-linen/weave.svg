@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <!-- Hand-loomed broken linen warp and weft threads (avoiding uniform grid alignment) -->
+  <g stroke="#e8e0cf" stroke-opacity="0.028" stroke-width="0.7" stroke-linecap="round">
+    <path d="M4 7h68M94 7h112M218 7h20" />
+    <path d="M12 19h134M164 19h66" />
+    <path d="M0 31h42M58 31h98M174 31h66" />
+    <path d="M18 44h86M126 44h104" />
+    <path d="M0 59h74M92 59h118" />
+    <path d="M24 72h128M172 72h68" />
+    <path d="M6 86h56M82 86h94M196 86h44" />
+    <path d="M14 101h108M144 101h84" />
+    <path d="M0 116h64M84 116h128" />
+    <path d="M22 131h116M158 131h82" />
+    <path d="M8 147h48M76 147h138" />
+    <path d="M16 162h134M168 162h64" />
+    <path d="M0 178h88M108 178h118" />
+    <path d="M26 193h102M148 193h92" />
+    <path d="M4 209h72M96 209h114" />
+    <path d="M14 224h124M156 224h84" />
+    <path d="M0 236h52M74 236h136" />
+
+    <path d="M9 4v78M9 104v118" />
+    <path d="M23 18v116M23 156v78" />
+    <path d="M39 0v62M39 84v108" />
+    <path d="M56 14v98M56 134v106" />
+    <path d="M73 26v126M73 172v68" />
+    <path d="M91 6v84M91 112v116" />
+    <path d="M108 22v108M108 152v88" />
+    <path d="M127 0v94M127 118v112" />
+    <path d="M145 16v118M145 154v86" />
+    <path d="M163 8v76M163 106v124" />
+    <path d="M181 24v112M181 158v82" />
+    <path d="M199 4v96M199 124v106" />
+    <path d="M217 18v122M217 164v76" />
+    <path d="M233 0v82M233 108v132" />
+  </g>
+
+  <g stroke="#03060a" stroke-opacity="0.095" stroke-width="0.85" stroke-linecap="round">
+    <path d="M8 13h92M122 13h108" />
+    <path d="M0 27h64M86 27h136" />
+    <path d="M26 39h118M166 39h74" />
+    <path d="M4 53h82M108 53h124" />
+    <path d="M18 67h104M144 67h96" />
+    <path d="M0 81h52M74 81h148" />
+    <path d="M20 96h126M168 96h72" />
+    <path d="M6 111h94M124 111h116" />
+    <path d="M14 126h112M148 126h92" />
+    <path d="M0 141h76M98 141h134" />
+    <path d="M24 156h106M154 156h86" />
+    <path d="M10 171h88M118 171h114" />
+    <path d="M0 187h62M86 187h142" />
+    <path d="M18 203h118M156 203h84" />
+    <path d="M6 218h96M126 218h114" />
+    <path d="M16 232h110M148 232h92" />
+
+    <path d="M16 8v96M16 126v114" />
+    <path d="M32 24v104M32 150v90" />
+    <path d="M48 0v74M48 98v134" />
+    <path d="M65 18v118M65 158v82" />
+    <path d="M82 6v88M82 118v118" />
+    <path d="M100 28v112M100 164v76" />
+    <path d="M118 10v92M118 124v116" />
+    <path d="M136 0v108M136 132v108" />
+    <path d="M154 20v96M154 140v100" />
+    <path d="M172 6v114M172 146v94" />
+    <path d="M190 26v92M190 142v98" />
+    <path d="M208 12v106M208 142v98" />
+    <path d="M225 4v88M225 116v124" />
+  </g>
+
+  <!-- Uneven vertical linen slubs -->
+  <g stroke="#e8e0cf" stroke-opacity="0.044" stroke-linecap="round">
+    <path d="M23 36v28" stroke-width="1.25" />
+    <path d="M56 164v41" stroke-width="1.1" />
+    <path d="M91 74v24" stroke-width="1.3" />
+    <path d="M127 192v35" stroke-width="1.15" />
+    <path d="M163 24v46" stroke-width="1.2" />
+    <path d="M199 138v33" stroke-width="1.25" />
+    <path d="M233 58v39" stroke-width="1.1" />
+    <path d="M73 118v30" stroke-width="1.2" />
+    <path d="M145 92v26" stroke-width="1.15" />
+  </g>
+  <g stroke="#03060a" stroke-opacity="0.13" stroke-linecap="round">
+    <path d="M32 104v34" stroke-width="1.3" />
+    <path d="M65 14v38" stroke-width="1.15" />
+    <path d="M100 132v44" stroke-width="1.25" />
+    <path d="M136 48v32" stroke-width="1.1" />
+    <path d="M172 186v37" stroke-width="1.3" />
+    <path d="M208 68v42" stroke-width="1.2" />
+    <path d="M225 154v29" stroke-width="1.15" />
+  </g>
+</svg>
