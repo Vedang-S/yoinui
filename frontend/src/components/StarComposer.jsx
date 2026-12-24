@@ -709,17 +709,6 @@ export function StarComposer({
               strokes={sketchAttachment?.meta?.strokes}
               stickers={sketchAttachment?.meta?.stickers}
             />
-            <button
-              type="button"
-              className="star-composer__sketch-done"
-              onClick={() => {
-                uiSounds.playTap();
-                setCanvasTool(photoAttachments.length > 0 ? 'arrange' : 'draw');
-                setCanvasOpen(true);
-              }}
-            >
-              Edit scrapbook
-            </button>
           </div>
         ) : null}
 
