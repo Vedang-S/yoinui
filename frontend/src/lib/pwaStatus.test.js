@@ -70,19 +70,52 @@ test('getInstallGuidance covers installed, promptable, iOS Safari, and generic b
   assert.equal(getInstallGuidance({}).state, 'browser-menu');
 });
 
-test('getBannerNotice prioritizes update > offline > offline-ready and respects dismissal', () => {
+test('getBannerNotice prioritizes update > offline > install > offline-ready and respects dismissal', () => {
   assert.equal(
-    getBannerNotice({ needRefresh: true, isOffline: true, offlineReady: true }),
+    getBannerNotice({
+      needRefresh: true,
+      isOffline: true,
+      canPromptInstall: true,
+      offlineReady: true,
+    }),
     'update',
   );
   assert.equal(
-    getBannerNotice({ isOffline: true, offlineReady: true }),
+    getBannerNotice({ isOffline: true, canPromptInstall: true, offlineReady: true }),
     'offline',
   );
   assert.equal(
     getBannerNotice({
       isOffline: true,
       dismissedOfflineBanner: true,
+      canPromptInstall: true,
+      offlineReady: true,
+    }),
+    'install',
+  );
+  assert.equal(
+    getBannerNotice({
+      isIos: true,
+      canPromptInstall: false,
+      isStandalone: false,
+      installHintDismissed: false,
+      offlineReady: true,
+    }),
+    'install-ios',
+  );
+  assert.equal(
+    getBannerNotice({
+      canPromptInstall: true,
+      isStandalone: true,
+      offlineReady: true,
+    }),
+    'offline-ready',
+  );
+  assert.equal(
+    getBannerNotice({
+      canPromptInstall: true,
+      installHintDismissed: true,
+      isIos: true,
       offlineReady: true,
     }),
     'offline-ready',

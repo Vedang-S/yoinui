@@ -54,6 +54,10 @@ function computeSnapshot() {
   return cachedSnapshot;
 }
 
+export function initPwaInstallCapture() {
+  initListeners();
+}
+
 export function subscribePwaInstall(listener) {
   initListeners();
   listeners.add(listener);
@@ -86,4 +90,8 @@ export async function promptPwaInstall() {
   } catch {
     return { outcome: 'dismissed' };
   }
+}
+
+if (typeof window !== 'undefined') {
+  initListeners();
 }

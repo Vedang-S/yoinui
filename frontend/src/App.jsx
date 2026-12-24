@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { IntroSplash } from './components/IntroSplash.jsx';
 import { PwaStatusBanner } from './components/PwaStatusBanner.jsx';
 import { SkyAmbient } from './components/SkyAmbient.jsx';
 import { SkyBackground } from './components/SkyBackground.jsx';
@@ -13,6 +14,7 @@ import { ThemeProvider } from './themes/ThemeContext.jsx';
 function App() {
   const today = useKeepsakeToday();
   const [selectedMonthKey, setSelectedMonthKey] = useState(null);
+  const [introDone, setIntroDone] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,7 +74,8 @@ function App() {
         onSelectMonth={handleSelectMonth}
         onReturnToToday={() => setSelectedMonthKey(null)}
       />
-      <PwaStatusBanner />
+      {introDone ? <PwaStatusBanner /> : null}
+      {!introDone ? <IntroSplash onDone={() => setIntroDone(true)} /> : null}
     </ThemeProvider>
   );
 }

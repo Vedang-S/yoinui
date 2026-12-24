@@ -1,8 +1,23 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import {
+  getInstallHintDismissed,
+  saveInstallHintDismissed,
+} from '../db/database.js';
+import {
+  getPwaInstallSnapshot,
+  promptPwaInstall,
+  subscribePwaInstall,
+} from '../lib/pwaInstall.js';
 import { getBannerNotice } from '../lib/pwaStatus.js';
 import { uiSounds } from '../lib/uiSounds.js';
 import './PwaStatusBanner.css';
+
+const SERVER_INSTALL_SNAPSHOT = {
+  canPromptInstall: false,
+  isStandalone: false,
+  isIos: false,
+};
 
 function subscribeOnlineStatus(callback) {
   window.addEventListener('online', callback);
@@ -27,8 +42,15 @@ export function PwaStatusBanner() {
     getOnlineSnapshot,
     getServerOnlineSnapshot,
   );
+  const installState = useSyncExternalStore(
+    subscribePwaInstall,
+    getPwaInstallSnapshot,
+    () => SERVER_INSTALL_SNAPSHOT,
+  );
   const isOffline = !isOnline;
   const [dismissedOfflineBanner, setDismissedOfflineBanner] = useState(false);
+  const [installHintDismissed, setInstallHintDismissed] = useState(true);
+  const [installBusy, setInstallBusy] = useState(false);
 
   const {
     offlineReady: [offlineReady, setOfflineReady],
@@ -39,6 +61,24 @@ export function PwaStatusBanner() {
       // Quietly ignore SW errors in unsupported private browsing contexts
     },
   });
+
+  useEffect(() => {
+    let cancelled = false;
+    getInstallHintDismissed()
+      .then((dismissed) => {
+        if (!cancelled) {
+          setInstallHintDismissed(Boolean(dismissed));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setInstallHintDismissed(false);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isOffline) {
@@ -53,6 +93,10 @@ export function PwaStatusBanner() {
     offlineReady,
     needRefresh,
     dismissedOfflineBanner,
+    canPromptInstall: installState.canPromptInstall,
+    isStandalone: installState.isStandalone,
+    isIos: installState.isIos,
+    installHintDismissed,
   });
 
   if (!notice) return null;
@@ -62,7 +106,18 @@ export function PwaStatusBanner() {
       ? 'A fresh weave of Yoinui is ready.'
       : notice === 'offline'
         ? 'Offline — your sky stays safely on this device.'
-        : 'Yoinui is ready to use offline.';
+        : notice === 'install'
+          ? 'Keep Yoinui on your home screen for quiet offline launches.'
+          : notice === 'install-ios'
+            ? 'Keep Yoinui like an app: tap Share, then Add to Home Screen.'
+            : 'Yoinui is ready to use offline.';
+
+  const dismissInstallTip = () => {
+    setInstallHintDismissed(true);
+    saveInstallHintDismissed().catch(() => {
+      // Keep dismissed locally for this session
+    });
+  };
 
   const handleDismiss = () => {
     uiSounds.playTap();
@@ -70,8 +125,21 @@ export function PwaStatusBanner() {
       setNeedRefresh(false);
     } else if (notice === 'offline') {
       setDismissedOfflineBanner(true);
+    } else if (notice === 'install' || notice === 'install-ios') {
+      dismissInstallTip();
     } else {
       setOfflineReady(false);
+    }
+  };
+
+  const handleInstall = async () => {
+    uiSounds.playTap();
+    setInstallBusy(true);
+    try {
+      await promptPwaInstall();
+    } finally {
+      setInstallBusy(false);
+      dismissInstallTip();
     }
   };
 
@@ -92,9 +160,18 @@ export function PwaStatusBanner() {
           >
             Update
           </button>
+        ) : notice === 'install' ? (
+          <button
+            type="button"
+            className="pwa-banner__btn pwa-banner__btn--accent"
+            disabled={installBusy}
+            onClick={handleInstall}
+          >
+            {installBusy ? 'Opening…' : 'Install'}
+          </button>
         ) : null}
         <button type="button" className="pwa-banner__btn" onClick={handleDismiss}>
-          {notice === 'update' ? 'Later' : 'Got it'}
+          {notice === 'update' ? 'Later' : notice === 'install' ? 'Not now' : 'Got it'}
         </button>
       </div>
     </aside>

@@ -80,19 +80,34 @@ export function getInstallGuidance({
 
 /**
  * Picks the single highest-priority quiet banner notice, or null when nothing needs showing.
- * Priority: update ready > offline > first-time offline-ready confirmation.
+ * Priority: update ready > offline > install > ios install tip > first-time offline-ready confirmation.
  *
- * @param {{ isOffline?: boolean, offlineReady?: boolean, needRefresh?: boolean, dismissedOfflineBanner?: boolean }} state
- * @returns {'update' | 'offline' | 'offline-ready' | null}
+ * @param {{
+ *   isOffline?: boolean,
+ *   offlineReady?: boolean,
+ *   needRefresh?: boolean,
+ *   dismissedOfflineBanner?: boolean,
+ *   canPromptInstall?: boolean,
+ *   isStandalone?: boolean,
+ *   isIos?: boolean,
+ *   installHintDismissed?: boolean,
+ * }} state
+ * @returns {'update' | 'offline' | 'install' | 'install-ios' | 'offline-ready' | null}
  */
 export function getBannerNotice({
   isOffline = false,
   offlineReady = false,
   needRefresh = false,
   dismissedOfflineBanner = false,
+  canPromptInstall = false,
+  isStandalone = false,
+  isIos = false,
+  installHintDismissed = false,
 } = {}) {
   if (needRefresh) return 'update';
   if (isOffline && !dismissedOfflineBanner) return 'offline';
+  if (!isStandalone && !installHintDismissed && canPromptInstall) return 'install';
+  if (!isStandalone && !installHintDismissed && isIos) return 'install-ios';
   if (offlineReady) return 'offline-ready';
   return null;
 }

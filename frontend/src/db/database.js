@@ -167,6 +167,26 @@ export async function saveSwipeHintDismissed() {
 }
 
 /**
+ * Checks whether the one-time install hint banner has been dismissed.
+ *
+ * @returns {Promise<boolean>}
+ */
+export async function getInstallHintDismissed() {
+  const record = await db.settings.get('installHintDismissed');
+  return Boolean(record?.value);
+}
+
+/**
+ * Persists dismissal of the one-time install hint banner.
+ */
+export async function saveInstallHintDismissed() {
+  await db.settings.put({
+    key: 'installHintDismissed',
+    value: true,
+  });
+}
+
+/**
  * Reads the user's optional global background animation override, or null when
  * using each cloth's own default motion.
  *
