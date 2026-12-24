@@ -12,45 +12,90 @@
   gap: 8px;
 }
 
-.scrapbook-pad__mode-toggle,
-.scrapbook-pad__size-toggle,
+.scrapbook-pad__tool-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px dashed color-mix(in srgb, var(--thread-soft) 38%, transparent);
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--cloth-light) 78%, var(--cloth));
+}
+
 .scrapbook-pad__right-tools {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
 
-.scrapbook-pad__chip {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 6px 14px;
-  border: 1px dashed color-mix(in srgb, var(--thread-soft) 45%, transparent);
+.scrapbook-pad__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background-color: var(--cloth-light);
-  color: var(--thread);
-  font-family: var(--font-ui);
-  font-size: 0.86rem;
+  background: transparent;
+  color: var(--thread-soft);
   cursor: pointer;
   touch-action: manipulation;
   transition:
+    color var(--motion-subtle) ease-out,
     border-color var(--motion-subtle) ease-out,
-    color var(--motion-subtle) ease-out;
+    background-color var(--motion-subtle) ease-out,
+    transform var(--motion-subtle) ease-out;
 }
 
-.scrapbook-pad__chip--active {
+.scrapbook-pad__icon-btn:hover:not(:disabled) {
+  color: var(--thread);
+}
+
+.scrapbook-pad__icon-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.scrapbook-pad__icon-btn--active {
+  border-color: var(--thread-gold);
+  background-color: color-mix(in srgb, var(--cloth) 75%, transparent);
+  color: var(--thread-gold);
+}
+
+.scrapbook-pad__icon-btn--media {
+  border: 1px dashed color-mix(in srgb, var(--thread-gold) 55%, transparent);
+  background-color: var(--cloth-light);
+  color: var(--thread-gold);
+}
+
+.scrapbook-pad__icon-btn--media:hover:not(:disabled) {
   border-style: solid;
   border-color: var(--thread-gold);
   color: var(--thread-gold);
 }
 
-.scrapbook-pad__chip--soft {
+.scrapbook-pad__icon-btn--quiet {
   color: var(--thread-soft);
 }
 
-.scrapbook-pad__chip:disabled {
-  opacity: 0.45;
+.scrapbook-pad__icon-btn:disabled {
+  opacity: 0.35;
   cursor: default;
+}
+
+.scrapbook-pad__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid color-mix(in srgb, var(--thread-gold) 30%, transparent);
+  border-top-color: var(--thread-gold);
+  border-radius: 50%;
+  animation: scrapbook-spin 700ms linear infinite;
+}
+
+@keyframes scrapbook-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .scrapbook-pad__swatches {
@@ -254,6 +299,25 @@
   pointer-events: none;
 }
 
+.scrapbook-pad__media-box {
+  position: relative;
+  pointer-events: none;
+}
+
+.scrapbook-pad__duration {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--cloth) 78%, transparent);
+  color: var(--thread);
+  font-family: var(--font-ui);
+  font-size: 0.7rem;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
 .scrapbook-pad__photo-fallback {
   margin: 0;
   padding: 12px 8px;
@@ -389,38 +453,31 @@
 .scrapbook-pad__footer {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 8px;
 }
 
-.scrapbook-pad__link-btn {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 4px 10px;
-  border: none;
-  background: transparent;
-  color: var(--thread-soft);
-  font-family: var(--font-ui);
-  font-size: 0.9rem;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  cursor: pointer;
-  touch-action: manipulation;
+.scrapbook-pad__footer .scrapbook-pad__hint {
+  flex: 1 1 160px;
+  width: auto;
+  font-size: 0.86rem;
 }
 
-.scrapbook-pad__link-btn:hover:not(:disabled) {
-  color: var(--thread);
-}
-
-.scrapbook-pad__link-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
+.scrapbook-pad__footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .scrapbook-pad__chip,
+  .scrapbook-pad__icon-btn,
   .scrapbook-pad__swatch,
   .scrapbook-pad__sticker-btn {
     transition: none;
+  }
+
+  .scrapbook-pad__spinner {
+    animation: none;
   }
 }

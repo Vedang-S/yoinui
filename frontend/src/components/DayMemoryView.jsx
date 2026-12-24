@@ -26,13 +26,13 @@ export function DayMemoryView({
     ? formatStitchTime(entry.stitchedTime, entry.createdAt)
     : null;
   const sketchItem = media.find((item) => item.type === 'sketch') ?? null;
-  const canvasPhotos = media.filter(
+  const canvasMedia = media.filter(
     (item) =>
-      item.type === 'photo' &&
-      (item.meta?.layout?.inCanvas || Boolean(sketchItem)),
+      (item.type === 'photo' || item.type === 'video') &&
+      (item.meta?.layout?.inCanvas || Boolean(sketchItem) || item.type === 'video'),
   );
   const otherMedia = media.filter(
-    (item) => item !== sketchItem && !canvasPhotos.includes(item),
+    (item) => item !== sketchItem && !canvasMedia.includes(item),
   );
 
   return (
@@ -100,11 +100,11 @@ export function DayMemoryView({
           <div className="day-memory__body">
             {entry.text ? <p className="day-memory__text">{entry.text}</p> : null}
 
-            {sketchItem || canvasPhotos.length > 0 || otherMedia.length > 0 ? (
+            {sketchItem || canvasMedia.length > 0 || otherMedia.length > 0 ? (
               <div className="day-memory__media">
-                {sketchItem || canvasPhotos.length > 0 ? (
+                {sketchItem || canvasMedia.length > 0 ? (
                   <ScrapbookCanvasView
-                    photos={canvasPhotos}
+                    photos={canvasMedia}
                     sketchItem={sketchItem}
                     strokes={sketchItem?.meta?.strokes}
                     stickers={sketchItem?.meta?.stickers}

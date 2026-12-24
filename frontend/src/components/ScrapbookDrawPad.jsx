@@ -6,6 +6,7 @@ import {
   getPhotoRotationDeg,
   normalizePhotoLayout,
 } from '../lib/mediaLayout.js';
+import { formatDuration } from '../lib/mediaUtils.js';
 import { getStarSeed } from '../lib/starField.js';
 import {
   buildStickerRoughPaths,
@@ -76,6 +77,82 @@ function useBlobUrl(blob) {
   }, [blob]);
 
   return blob && urlState.blob === blob ? urlState.url : '';
+}
+
+function MoveIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3" />
+      <path d="M2 12h20M12 2v20" />
+    </svg>
+  );
+}
+
+function BrushIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9.5 14.5 19.2 4.8a2.1 2.1 0 0 1 3 3L12.5 17.5" />
+      <path d="M9.5 14.5c-2.2-.8-4.5.4-5.2 2.7-.4 1.3-1 2.3-2.3 2.8 1.5.7 3.8.9 5.5.2 2.3-.9 3.1-3.4 2-5.7Z" />
+    </svg>
+  );
+}
+
+function EraserIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M20 20H7L3 16a2 2 0 0 1 0-2.8L13.6 2.6a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20" />
+      <path d="m7.5 8.5 8 8" />
+    </svg>
+  );
+}
+
+function StickerIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M15.5 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10.5L21 15.5V5a2 2 0 0 0-2-2Z" />
+      <path d="M15 21v-4a2 2 0 0 1 2-2h4" />
+      <path d="m9.5 9.2 1 2 2.2.3-1.6 1.5.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.5 2.2-.3Z" />
+    </svg>
+  );
+}
+
+function BrushSizeIcon({ bold = false }) {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8" stroke="currentColor" strokeWidth="1.2" strokeDasharray="2.5 2.5" opacity="0.55" />
+      <circle cx="12" cy="12" r={bold ? 4.8 : 2.3} fill="currentColor" />
+    </svg>
+  );
+}
+
+function AddMediaIcon() {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="15" height="14" rx="2.2" />
+      <circle cx="8" cy="10" r="1.4" />
+      <path d="m3 16 4-4 3.2 3.2L13 12l5 5" />
+      <path d="M20 4v6M17 7h6" />
+    </svg>
+  );
+}
+
+function UndoIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+    </svg>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M3 6h18" />
+      <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
+      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+    </svg>
+  );
 }
 
 function CornerTack({ seed, color, className }) {
@@ -416,13 +493,25 @@ function InteractiveCanvasPhoto({
     .filter(Boolean)
     .join(' ');
 
+  const isVideo = item?.type === 'video';
+  const durationLabel =
+    isVideo && typeof item?.meta?.durationMs === 'number'
+      ? formatDuration(item.meta.durationMs)
+      : null;
+
   return (
     <div
       ref={wrapRef}
       className={wrapClasses}
       tabIndex={isArrangeMode ? 0 : undefined}
       role={isArrangeMode ? 'group' : undefined}
-      aria-label={isArrangeMode ? 'Selected keepsake photo' : undefined}
+      aria-label={
+        isArrangeMode
+          ? isVideo
+            ? 'Selected keepsake video'
+            : 'Selected keepsake photo'
+          : undefined
+      }
       style={{
         left: `${active.canvasX}%`,
         top: `${active.canvasY}%`,
@@ -443,7 +532,27 @@ function InteractiveCanvasPhoto({
           className="scrapbook-pad__photo-tack scrapbook-pad__photo-tack--tl"
         />
         {isFailed ? (
-          <p className="scrapbook-pad__photo-fallback">Photo unavailable</p>
+          <p className="scrapbook-pad__photo-fallback">
+            {isVideo ? 'Video unavailable' : 'Photo unavailable'}
+          </p>
+        ) : isVideo ? (
+          <div className="scrapbook-pad__media-box">
+            <video
+              className="scrapbook-pad__photo-img"
+              src={objectUrl}
+              muted
+              loop
+              autoPlay
+              playsInline
+              disablePictureInPicture
+              onError={() => setFailedBlob(item.blob)}
+            />
+            {durationLabel ? (
+              <span className="scrapbook-pad__duration" aria-hidden="true">
+                {durationLabel}
+              </span>
+            ) : null}
+          </div>
         ) : (
           <img
             className="scrapbook-pad__photo-img"
@@ -1289,34 +1398,38 @@ export function ScrapbookDrawPad({
 
   return (
     <div className="scrapbook-pad">
-      <div className="scrapbook-pad__toolbar" role="group" aria-label="Canvas tools">
-        <div className="scrapbook-pad__mode-toggle">
+      <div className="scrapbook-pad__toolbar" role="toolbar" aria-label="Canvas tools">
+        <div className="scrapbook-pad__tool-group" role="group" aria-label="Modes">
           {hasPhotoSupport ? (
             <button
               type="button"
               className={
                 tool === 'arrange'
-                  ? 'scrapbook-pad__chip scrapbook-pad__chip--active'
-                  : 'scrapbook-pad__chip'
+                  ? 'scrapbook-pad__icon-btn scrapbook-pad__icon-btn--active'
+                  : 'scrapbook-pad__icon-btn'
               }
               aria-pressed={tool === 'arrange'}
+              aria-label="Arrange photos, videos, and stickers"
+              title="Arrange"
               onClick={() => {
                 uiSounds.playTap();
                 setTool('arrange');
                 setSelectedStickerId(null);
               }}
             >
-              Arrange
+              <MoveIcon />
             </button>
           ) : null}
           <button
             type="button"
             className={
               tool === 'draw'
-                ? 'scrapbook-pad__chip scrapbook-pad__chip--active'
-                : 'scrapbook-pad__chip'
+                ? 'scrapbook-pad__icon-btn scrapbook-pad__icon-btn--active'
+                : 'scrapbook-pad__icon-btn'
             }
             aria-pressed={tool === 'draw'}
+            aria-label="Brush"
+            title="Brush"
             onClick={() => {
               uiSounds.playTap();
               setTool('draw');
@@ -1324,16 +1437,18 @@ export function ScrapbookDrawPad({
               setSelectedPhotoId(null);
             }}
           >
-            Draw
+            <BrushIcon />
           </button>
           <button
             type="button"
             className={
               tool === 'erase'
-                ? 'scrapbook-pad__chip scrapbook-pad__chip--active'
-                : 'scrapbook-pad__chip'
+                ? 'scrapbook-pad__icon-btn scrapbook-pad__icon-btn--active'
+                : 'scrapbook-pad__icon-btn'
             }
             aria-pressed={tool === 'erase'}
+            aria-label="Eraser"
+            title="Eraser"
             onClick={() => {
               uiSounds.playTap();
               setTool('erase');
@@ -1341,52 +1456,58 @@ export function ScrapbookDrawPad({
               setSelectedPhotoId(null);
             }}
           >
-            Erase
+            <EraserIcon />
           </button>
           <button
             type="button"
             className={
               tool === 'stickers'
-                ? 'scrapbook-pad__chip scrapbook-pad__chip--active'
-                : 'scrapbook-pad__chip'
+                ? 'scrapbook-pad__icon-btn scrapbook-pad__icon-btn--active'
+                : 'scrapbook-pad__icon-btn'
             }
             aria-pressed={tool === 'stickers'}
+            aria-label="Stickers"
+            title="Stickers"
             onClick={() => {
               uiSounds.playTap();
               setTool('stickers');
               setSelectedPhotoId(null);
             }}
           >
-            Stickers
+            <StickerIcon />
           </button>
         </div>
 
         <div className="scrapbook-pad__right-tools">
           {tool === 'draw' ? (
-            <div className="scrapbook-pad__size-toggle" role="group" aria-label="Pen width">
+            <div className="scrapbook-pad__tool-group" role="group" aria-label="Brush size">
               <button
                 type="button"
                 className={
                   penWidth <= 2
-                    ? 'scrapbook-pad__chip scrapbook-pad__chip--active'
-                    : 'scrapbook-pad__chip'
+                    ? 'scrapbook-pad__icon-btn scrapbook-pad__icon-btn--active'
+                    : 'scrapbook-pad__icon-btn'
                 }
                 aria-pressed={penWidth <= 2}
+                aria-label="Fine brush"
+                title="Fine"
                 onClick={() => setPenWidth(1.6)}
               >
-                Fine
+                <BrushSizeIcon bold={false} />
               </button>
               <button
                 type="button"
                 className={
                   penWidth > 2
-                    ? 'scrapbook-pad__chip scrapbook-pad__chip--active'
-                    : 'scrapbook-pad__chip'
+                    ? 'scrapbook-pad__icon-btn scrapbook-pad__icon-btn--active'
+                    : 'scrapbook-pad__icon-btn'
                 }
                 aria-pressed={penWidth > 2}
+                aria-label="Bold brush"
+                title="Bold"
                 onClick={() => setPenWidth(2.8)}
               >
-                Bold
+                <BrushSizeIcon bold />
               </button>
             </div>
           ) : null}
@@ -1394,14 +1515,16 @@ export function ScrapbookDrawPad({
           {onAddPhotoClick ? (
             <button
               type="button"
-              className="scrapbook-pad__chip"
+              className="scrapbook-pad__icon-btn scrapbook-pad__icon-btn--media"
               disabled={isPreparingPhoto}
+              aria-label="Add photo or short video (max 5 seconds)"
+              title="Add media (photo or max 5s video)"
               onClick={() => {
                 uiSounds.playTap();
                 onAddPhotoClick();
               }}
             >
-              {isPreparingPhoto ? 'Adding…' : '+ Photo'}
+              {isPreparingPhoto ? <span className="scrapbook-pad__spinner" aria-hidden="true" /> : <AddMediaIcon />}
             </button>
           ) : null}
         </div>
@@ -1702,45 +1825,6 @@ export function ScrapbookDrawPad({
         </svg>
       </div>
 
-      {tool === 'erase' ? (
-        <p className="scrapbook-pad__hint">
-          {safeStrokes.length > 0
-            ? 'Drag over any drawn line to erase it.'
-            : 'Draw something first — the eraser removes freehand lines.'}
-        </p>
-      ) : hintText ? (
-        <p className="scrapbook-pad__hint">{hintText}</p>
-      ) : null}
-
-      {tool === 'arrange' && selectedPhoto ? (
-        <div
-          className="scrapbook-pad__selected-bar"
-          role="group"
-          aria-label="Selected photo"
-        >
-          <p className="scrapbook-pad__hint">{transformHint}</p>
-          {onRemovePhoto ? (
-            <button
-              type="button"
-              className="scrapbook-pad__chip scrapbook-pad__chip--soft"
-              onClick={() => {
-                uiSounds.playTap();
-                onRemovePhoto(selectedPhoto.id);
-                setSelectedPhotoId(null);
-              }}
-            >
-              Remove photo
-            </button>
-          ) : null}
-        </div>
-      ) : tool === 'arrange' && photos.length > 0 && !selectedSticker ? (
-        <p className="scrapbook-pad__hint">
-          {isDesktop
-            ? 'Click a photo or sticker to move, resize, or rotate it.'
-            : 'Tap a photo or sticker to move, pinch, or twist it.'}
-        </p>
-      ) : null}
-
       {tool === 'stickers' ? (
         <div className="scrapbook-pad__sticker-area">
           <div className="scrapbook-pad__tray" role="group" aria-label="Handmade stickers">
@@ -1763,51 +1847,79 @@ export function ScrapbookDrawPad({
               </button>
             ))}
           </div>
-
-          {!selectedSticker ? (
-            <p className="scrapbook-pad__hint">
-              {isDesktop
-                ? 'Click a sticker to place it, then drag it or use its handles.'
-                : 'Tap a sticker to place it, then drag or pinch & twist it.'}
-            </p>
-          ) : null}
-        </div>
-      ) : null}
-
-      {selectedSticker && canDragStickers ? (
-        <div
-          className="scrapbook-pad__selected-bar"
-          role="group"
-          aria-label="Selected sticker"
-        >
-          <p className="scrapbook-pad__hint">{transformHint}</p>
-          <button
-            type="button"
-            className="scrapbook-pad__chip scrapbook-pad__chip--soft"
-            onClick={handleRemoveSelectedSticker}
-          >
-            Remove sticker
-          </button>
         </div>
       ) : null}
 
       <div className="scrapbook-pad__footer">
-        <button
-          type="button"
-          className="scrapbook-pad__link-btn"
-          disabled={isDrawingEmpty && history.length === 0}
-          onClick={handleUndo}
-        >
-          Undo
-        </button>
-        <button
-          type="button"
-          className="scrapbook-pad__link-btn"
-          disabled={isDrawingEmpty}
-          onClick={handleClear}
-        >
-          {hasPhotoSupport ? 'Clear drawings' : 'Clear'}
-        </button>
+        <p className="scrapbook-pad__hint">
+          {tool === 'erase'
+            ? safeStrokes.length > 0
+              ? 'Drag over a line to erase.'
+              : 'Draw something first to erase.'
+            : tool === 'arrange' && (selectedPhoto || selectedSticker)
+              ? transformHint
+              : tool === 'arrange' && photos.length > 0
+                ? isDesktop
+                  ? 'Click media or stickers to transform.'
+                  : 'Tap media or stickers to pinch & twist.'
+                : tool === 'stickers' && selectedSticker
+                  ? transformHint
+                  : tool === 'stickers'
+                    ? 'Tap a sticker to stamp it.'
+                    : hintText ?? ''}
+        </p>
+
+        <div className="scrapbook-pad__footer-actions">
+          {tool === 'arrange' && selectedPhoto && onRemovePhoto ? (
+            <button
+              type="button"
+              className="scrapbook-pad__icon-btn scrapbook-pad__icon-btn--quiet"
+              aria-label={
+                selectedPhoto.type === 'video' ? 'Remove selected video' : 'Remove selected photo'
+              }
+              title={selectedPhoto.type === 'video' ? 'Remove video' : 'Remove photo'}
+              onClick={() => {
+                uiSounds.playTap();
+                onRemovePhoto(selectedPhoto.id);
+                setSelectedPhotoId(null);
+              }}
+            >
+              <TrashIcon />
+            </button>
+          ) : selectedSticker && canDragStickers ? (
+            <button
+              type="button"
+              className="scrapbook-pad__icon-btn scrapbook-pad__icon-btn--quiet"
+              aria-label="Remove selected sticker"
+              title="Remove sticker"
+              onClick={handleRemoveSelectedSticker}
+            >
+              <TrashIcon />
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            className="scrapbook-pad__icon-btn scrapbook-pad__icon-btn--quiet"
+            disabled={isDrawingEmpty && history.length === 0}
+            aria-label="Undo"
+            title="Undo"
+            onClick={handleUndo}
+          >
+            <UndoIcon />
+          </button>
+
+          <button
+            type="button"
+            className="scrapbook-pad__icon-btn scrapbook-pad__icon-btn--quiet"
+            disabled={isDrawingEmpty}
+            aria-label={hasPhotoSupport ? 'Clear drawings' : 'Clear'}
+            title={hasPhotoSupport ? 'Clear drawings' : 'Clear'}
+            onClick={handleClear}
+          >
+            <TrashIcon />
+          </button>
+        </div>
       </div>
     </div>
   );

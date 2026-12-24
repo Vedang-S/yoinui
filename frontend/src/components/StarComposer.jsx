@@ -13,7 +13,7 @@ import {
   formatDuration,
   getNowMs,
   getSupportedAudioMimeType,
-  preparePhotoAttachment,
+  prepareMediaAttachment,
 } from '../lib/mediaUtils.js';
 import { getStarSeed } from '../lib/starField.js';
 import { nightHushController } from '../lib/nightHushAudio.js';
@@ -170,11 +170,12 @@ export function StarComposer({
   const [isPreparingMedia, setIsPreparingMedia] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingMs, setRecordingMs] = useState(0);
+  const isCanvasMedia = (item) => item.type === 'photo' || item.type === 'video';
   const [canvasOpen, setCanvasOpen] = useState(() =>
-    initialMedia.some((item) => item.type === 'photo' || item.type === 'sketch'),
+    initialMedia.some((item) => isCanvasMedia(item) || item.type === 'sketch'),
   );
   const [canvasTool, setCanvasTool] = useState(() =>
-    initialMedia.some((item) => item.type === 'photo') ? 'arrange' : 'draw',
+    initialMedia.some(isCanvasMedia) ? 'arrange' : 'draw',
   );
   const [selectedPhotoId, setSelectedPhotoId] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -210,7 +211,10 @@ export function StarComposer({
           setThreadId(draft.threadId ?? initialEntry?.threadId ?? defaultThreadId);
           if (
             draft.attachments.some(
-              (item) => item.type === 'photo' || item.type === 'sketch',
+              (item) =>
+                item.type === 'photo' ||
+                item.type === 'video' ||
+                item.type === 'sketch',
             )
           ) {
             setCanvasOpen(true);
@@ -291,7 +295,7 @@ export function StarComposer({
     }
   };
 
-  const handlePhotoSelected = async (event) => {
+  const handleMediaSelected = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
@@ -300,27 +304,27 @@ export function StarComposer({
     setIsPreparingMedia(true);
 
     try {
-      const prepared = await preparePhotoAttachment(file);
-      const currentPhotoCount = attachments.filter(
-        (item) => item.type === 'photo',
-      ).length;
-      const photoWithCanvasLayout = {
+      const prepared = await prepareMediaAttachment(file);
+      const currentMediaCount = attachments.filter(isCanvasMedia).length;
+      const mediaWithCanvasLayout = {
         ...prepared,
         meta: {
           ...prepared.meta,
-          layout: createCanvasPhotoLayout(currentPhotoCount),
+          layout: createCanvasPhotoLayout(currentMediaCount),
         },
       };
       setAttachments((prev) => {
-        const next = [...prev, photoWithCanvasLayout];
+        const next = [...prev, mediaWithCanvasLayout];
         persistDraftNow(text, next, threadId);
         return next;
       });
       setCanvasOpen(true);
       setCanvasTool('arrange');
-      setSelectedPhotoId(photoWithCanvasLayout.id);
+      setSelectedPhotoId(mediaWithCanvasLayout.id);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Could not attach that photo.');
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Could not attach that media.',
+      );
     } finally {
       setIsPreparingMedia(false);
     }
@@ -472,13 +476,13 @@ export function StarComposer({
     });
   };
 
-  const photoAttachments = attachments.filter((item) => item.type === 'photo');
+  const canvasMediaAttachments = attachments.filter(isCanvasMedia);
   const sketchAttachment = attachments.find((item) => item.type === 'sketch') ?? null;
   const voiceAndOtherAttachments = attachments.filter(
-    (item) => item.type !== 'photo' && item.type !== 'sketch',
+    (item) => !isCanvasMedia(item) && item.type !== 'sketch',
   );
   const hasScrapbookContent =
-    photoAttachments.length > 0 || Boolean(sketchAttachment);
+    canvasMediaAttachments.length > 0 || Boolean(sketchAttachment);
 
   const isEmpty = !text.trim() && attachments.length === 0;
   const willUnstitch = isEditing && isEmpty;
@@ -615,9 +619,9 @@ export function StarComposer({
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept="image/*,video/*"
             className="star-composer__file-input"
-            onChange={handlePhotoSelected}
+            onChange={handleMediaSelected}
           />
           <button
             type="button"
@@ -631,7 +635,7 @@ export function StarComposer({
             onClick={() => {
               uiSounds.playTap();
               if (!canvasOpen) {
-                setCanvasTool(photoAttachments.length > 0 ? 'arrange' : 'draw');
+                setCanvasTool(canvasMediaAttachments.length > 0 ? 'arrange' : 'draw');
               }
               setCanvasOpen((open) => !open);
             }}
@@ -668,7 +672,7 @@ export function StarComposer({
         {canvasOpen ? (
           <div className="star-composer__sketch-panel">
             <ScrapbookDrawPad
-              photos={photoAttachments}
+              photos={canvasMediaAttachments}
               strokes={sketchAttachment?.meta?.strokes ?? []}
               stickers={sketchAttachment?.meta?.stickers ?? []}
               onChange={({ strokes, stickers }) =>
@@ -687,8 +691,8 @@ export function StarComposer({
                 extraSwatches: threadPalette,
               }}
               aspectRatio="4 / 3"
-              hintText="Arrange photos, doodle right over them, or stamp stickers."
-              ariaLabel="Star scrapbook canvas for photos, sketches, and stickers"
+              hintText="Arrange photos & short clips, sketch over them, or stamp stickers."
+              ariaLabel="Star scrapbook canvas for photos, short videos, sketches, and stickers"
             />
             <button
               type="button"
@@ -704,7 +708,7 @@ export function StarComposer({
         ) : hasScrapbookContent ? (
           <div className="star-composer__scrapbook-preview">
             <ScrapbookCanvasView
-              photos={photoAttachments}
+              photos={canvasMediaAttachments}
               sketchItem={sketchAttachment}
               strokes={sketchAttachment?.meta?.strokes}
               stickers={sketchAttachment?.meta?.stickers}

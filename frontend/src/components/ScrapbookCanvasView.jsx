@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import rough from 'roughjs';
 import { ensureVisibleInkColor } from '../lib/colorContrast.js';
 import { getPhotoRotationDeg, normalizePhotoLayout } from '../lib/mediaLayout.js';
+import { formatDuration } from '../lib/mediaUtils.js';
 import { getStarSeed } from '../lib/starField.js';
 import {
   buildStickerRoughPaths,
@@ -76,15 +77,92 @@ function CornerTack({ seed, color, className }) {
   );
 }
 
+function PlayMiniIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M7 5.5v13l11-6.5Z" />
+    </svg>
+  );
+}
+
+function PauseMiniIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <rect x="6" y="5" width="4.5" height="14" rx="1" />
+      <rect x="13.5" y="5" width="4.5" height="14" rx="1" />
+    </svg>
+  );
+}
+
+function VolumeOnIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H3v6h3l5 4Z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+      <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+    </svg>
+  );
+}
+
+function VolumeOffIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H3v6h3l5 4Z" />
+      <path d="m22 9-6 6M16 9l6 6" />
+    </svg>
+  );
+}
+
 function CanvasPhotoPrint({ item, tackPrimary, tackSecondary }) {
+  const videoRef = useRef(null);
   const [failedBlob, setFailedBlob] = useState(null);
+  const [isMuted, setIsMuted] = useState(true);
+  const [isPaused, setIsPaused] = useState(() =>
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches),
+  );
   const objectUrl = useBlobUrl(item?.blob);
   const layout = normalizePhotoLayout(item?.meta?.layout);
   const rotationDeg = getPhotoRotationDeg(layout);
   const seed = getStarSeed(item?.id ?? 'photo');
+  const isVideo = item?.type === 'video';
   const isFailed = Boolean(item?.blob && failedBlob === item.blob);
 
+  const reducedMotion =
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+
   if (!item || (!objectUrl && !isFailed)) return null;
+
+  const handleTogglePlay = () => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (el.paused) {
+      el.play().catch(() => {});
+      setIsPaused(false);
+    } else {
+      el.pause();
+      setIsPaused(true);
+    }
+  };
+
+  const handleToggleMute = () => {
+    const el = videoRef.current;
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
+    if (el) {
+      el.muted = nextMuted;
+      if (!nextMuted && el.paused) {
+        el.play().catch(() => {});
+        setIsPaused(false);
+      }
+    }
+  };
+
+  const durationLabel =
+    isVideo && typeof item.meta?.durationMs === 'number'
+      ? formatDuration(item.meta.durationMs)
+      : null;
 
   return (
     <div
@@ -103,7 +181,51 @@ function CanvasPhotoPrint({ item, tackPrimary, tackSecondary }) {
           className="scrapbook-view__photo-tack scrapbook-view__photo-tack--tl"
         />
         {isFailed ? (
-          <p className="scrapbook-view__photo-fallback">Photo unavailable</p>
+          <p className="scrapbook-view__photo-fallback">
+            {isVideo ? 'Video unavailable' : 'Photo unavailable'}
+          </p>
+        ) : isVideo ? (
+          <div className="scrapbook-view__media-box">
+            <video
+              ref={videoRef}
+              className="scrapbook-view__photo-img"
+              src={objectUrl}
+              loop
+              playsInline
+              muted={isMuted}
+              autoPlay={!reducedMotion}
+              disablePictureInPicture
+              aria-label="Saved keepsake video clip"
+              onPlay={() => setIsPaused(false)}
+              onPause={() => setIsPaused(true)}
+              onError={() => setFailedBlob(item.blob)}
+            />
+            {durationLabel ? (
+              <span className="scrapbook-view__duration" aria-hidden="true">
+                {durationLabel}
+              </span>
+            ) : null}
+            <div className="scrapbook-view__video-controls">
+              <button
+                type="button"
+                className="scrapbook-view__video-btn"
+                aria-label={isPaused ? 'Play video clip' : 'Pause video clip'}
+                title={isPaused ? 'Play' : 'Pause'}
+                onClick={handleTogglePlay}
+              >
+                {isPaused ? <PlayMiniIcon /> : <PauseMiniIcon />}
+              </button>
+              <button
+                type="button"
+                className="scrapbook-view__video-btn"
+                aria-label={isMuted ? 'Unmute video clip' : 'Mute video clip'}
+                title={isMuted ? 'Unmute' : 'Mute'}
+                onClick={handleToggleMute}
+              >
+                {isMuted ? <VolumeOffIcon /> : <VolumeOnIcon />}
+              </button>
+            </div>
+          </div>
         ) : (
           <img
             className="scrapbook-view__photo-img"

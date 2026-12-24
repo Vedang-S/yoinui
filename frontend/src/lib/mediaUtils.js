@@ -2,6 +2,9 @@ import { DEFAULT_PHOTO_LAYOUT } from './mediaLayout.js';
 
 const MAX_PHOTO_DIMENSION = 1600;
 const PHOTO_JPEG_QUALITY = 0.85;
+export const MAX_VIDEO_DURATION_SEC = 5;
+export const MAX_VIDEO_DURATION_TOLERANCE_SEC = 5.4;
+export const MAX_VIDEO_BYTES = 18 * 1024 * 1024;
 
 /**
  * Generates a unique local ID for a media attachment.
@@ -157,4 +160,114 @@ export async function preparePhotoAttachment(file) {
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
+}
+
+/**
+ * Validates short video clip duration and local storage size (max 5 seconds,
+ * with slight encoding tolerance, and max 18 MB).
+ *
+ * @param {{ durationSec: number, sizeBytes: number }} info
+ */
+export function validateVideoMetadata({ durationSec, sizeBytes }) {
+  if (typeof sizeBytes === 'number' && sizeBytes > MAX_VIDEO_BYTES) {
+    throw new Error('That video clip is too large to keep locally (max 18 MB).');
+  }
+  if (
+    typeof durationSec !== 'number' ||
+    !Number.isFinite(durationSec) ||
+    durationSec <= 0
+  ) {
+    throw new Error('Could not read that video clip length. Try another clip.');
+  }
+  if (durationSec > MAX_VIDEO_DURATION_TOLERANCE_SEC) {
+    throw new Error('Short video clips can be up to 5 seconds long.');
+  }
+  return {
+    durationMs: Math.round(durationSec * 1000),
+  };
+}
+
+function readVideoMetadata(objectUrl) {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.muted = true;
+    video.playsInline = true;
+
+    const cleanup = () => {
+      video.onloadedmetadata = null;
+      video.onerror = null;
+      video.removeAttribute('src');
+      video.load();
+    };
+
+    video.onloadedmetadata = () => {
+      const durationSec = video.duration;
+      const width = video.videoWidth || undefined;
+      const height = video.videoHeight || undefined;
+      cleanup();
+      resolve({ durationSec, width, height });
+    };
+
+    video.onerror = () => {
+      cleanup();
+      reject(new Error('Could not read that video clip in this browser.'));
+    };
+
+    video.src = objectUrl;
+  });
+}
+
+/**
+ * Prepares a short video clip (max 5 seconds) for local IndexedDB storage.
+ *
+ * @param {File} file
+ */
+export async function prepareVideoAttachment(file) {
+  if (!file || !file.type?.startsWith('video/')) {
+    throw new Error('Please choose a short video clip.');
+  }
+  if (file.size > MAX_VIDEO_BYTES) {
+    throw new Error('That video clip is too large to keep locally (max 18 MB).');
+  }
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const { durationSec, width, height } = await readVideoMetadata(objectUrl);
+    const { durationMs } = validateVideoMetadata({
+      durationSec,
+      sizeBytes: file.size,
+    });
+
+    return {
+      id: createMediaId(),
+      type: 'video',
+      blob: file,
+      mimeType: file.type || 'video/mp4',
+      meta: {
+        width,
+        height,
+        durationMs,
+        layout: { ...DEFAULT_PHOTO_LAYOUT },
+      },
+    };
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+/**
+ * Prepares either a photo or a short video clip (max 5 seconds) for the
+ * unified scrapbook canvas.
+ *
+ * @param {File} file
+ */
+export async function prepareMediaAttachment(file) {
+  if (file?.type?.startsWith('image/')) {
+    return preparePhotoAttachment(file);
+  }
+  if (file?.type?.startsWith('video/')) {
+    return prepareVideoAttachment(file);
+  }
+  throw new Error('Choose a photo or a short video clip (up to 5 seconds).');
 }
