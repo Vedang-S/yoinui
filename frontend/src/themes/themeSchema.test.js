@@ -152,7 +152,10 @@ test('fills missing colour, background, dayShape, typography, and craft tokens f
   assert.equal(normalized.animation.ambient.moonPhase, true);
   assert.equal(normalized.animation.ambient.personalConstellation, true);
   assert.equal(normalized.animation.ambient.personalThreadOpacity, 0.22);
+  assert.equal(normalized.animation.ambient.personalThreadColorToken, 'threadSoft');
   assert.equal(normalized.animation.ambient.parallaxDepth, 1);
+  assert.equal(normalized.craft.patch.actionFill, null);
+  assert.equal(normalized.craft.patch.actionText, null);
   assert.equal(normalized.dayShape.threadPalette.length, 2);
   assert.equal(resolveThreadColor(normalized, 'rose'), '#d89b96');
   assert.equal(resolveThreadColor(normalized, 'unknown'), '#e8e0cf');
@@ -160,6 +163,12 @@ test('fills missing colour, background, dayShape, typography, and craft tokens f
   const customAmbient = normalizeTheme(
     {
       id: 'custom-night',
+      craft: {
+        patch: {
+          actionFill: '#222c3c',
+          actionText: '#f4ecde',
+        },
+      },
       animation: {
         ambient: {
           constellationCycleMs: 36000,
@@ -167,17 +176,21 @@ test('fills missing colour, background, dayShape, typography, and craft tokens f
           crescentMoon: false,
           personalConstellation: false,
           personalThreadOpacity: 0.3,
+          personalThreadColorToken: 'threadGold',
           parallaxDepth: 1.5,
         },
       },
     },
     mockFallback,
   );
+  assert.equal(customAmbient.craft.patch.actionFill, '#222c3c');
+  assert.equal(customAmbient.craft.patch.actionText, '#f4ecde');
   assert.equal(customAmbient.animation.ambient.constellationCycleMs, 36000);
   assert.equal(customAmbient.animation.ambient.starfieldCount, 60);
   assert.equal(customAmbient.animation.ambient.moonPhase, false);
   assert.equal(customAmbient.animation.ambient.personalConstellation, false);
   assert.equal(customAmbient.animation.ambient.personalThreadOpacity, 0.3);
+  assert.equal(customAmbient.animation.ambient.personalThreadColorToken, 'threadGold');
   assert.equal(customAmbient.animation.ambient.parallaxDepth, 1.5);
 
   const optedOut = normalizeTheme(
@@ -185,4 +198,67 @@ test('fills missing colour, background, dayShape, typography, and craft tokens f
     mockFallback,
   );
   assert.equal(optedOut.animation.ambient, null);
+});
+
+test('preserves custom theme metadata and custom canvas decoration data', () => {
+  const customRaw = {
+    id: 'custom-sketch',
+    name: 'Sketch cloth',
+    isCustom: true,
+    createdAt: 1000,
+    updatedAt: 2000,
+    customMeta: {
+      decorationMode: 'custom',
+      ambientKind: 'custom-canvas',
+      cloth: '#182428',
+    },
+    animation: {
+      ambient: {
+        kind: 'custom-canvas',
+        constellations: false,
+        customStrokes: [
+          {
+            id: 'st-1',
+            points: [
+              [12, 18],
+              [22, 30],
+            ],
+            color: 'threadGold',
+            width: 2.2,
+          },
+        ],
+        customStickers: [
+          {
+            id: 'sk-1',
+            kind: 'crescent',
+            x: 78,
+            y: 22,
+            scale: 1.2,
+            tiltDeg: -12,
+            color: 'thread',
+          },
+        ],
+      },
+    },
+  };
+
+  const normalized = normalizeTheme(customRaw, mockFallback);
+  assert.equal(normalized.isCustom, true);
+  assert.equal(normalized.createdAt, 1000);
+  assert.equal(normalized.updatedAt, 2000);
+  assert.equal(normalized.customMeta.decorationMode, 'custom');
+  assert.equal(normalized.animation.ambient.kind, 'custom-canvas');
+  assert.equal(normalized.animation.ambient.customStrokes.length, 1);
+  assert.equal(normalized.animation.ambient.customStickers.length, 1);
+  assert.equal(normalized.animation.ambient.customStickers[0].kind, 'crescent');
+  assert.equal(normalized.animation.ambient.motion, 'glimmer-motes');
+
+  const withMotion = normalizeTheme(
+    {
+      id: 'custom-rain',
+      animation: { ambient: { kind: 'pressed-botanicals', motion: 'rain-threads' } },
+    },
+    mockFallback,
+  );
+  assert.equal(withMotion.animation.ambient.motion, 'rain-threads');
 });

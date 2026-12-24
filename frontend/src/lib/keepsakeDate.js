@@ -167,3 +167,47 @@ export function msUntilNextRollover(now = new Date()) {
 
   return Math.max(1000, target.getTime() - now.getTime());
 }
+
+/**
+ * Captures the current local time of day as a timezone-stable 24-hour 'HH:MM' string.
+ *
+ * @param {Date} [date]
+ * @returns {string}
+ */
+export function getLocalTimeString(date = new Date()) {
+  const hours = String(date.getHours()).padStart(2, '0');
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return `${hours}:${minutes}`;
+}
+
+/**
+ * Formats a saved 'HH:MM' stitch time (or legacy numeric timestamp fallback)
+ * for display using the user's locale hour/minute format.
+ *
+ * @param {string | null | undefined} stitchedTime
+ * @param {number | null | undefined} [fallbackTimestamp]
+ * @returns {string | null}
+ */
+export function formatStitchTime(stitchedTime, fallbackTimestamp) {
+  let target = null;
+
+  if (typeof stitchedTime === 'string') {
+    const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(stitchedTime.trim());
+    if (match) {
+      target = new Date(2000, 0, 1, Number(match[1]), Number(match[2]));
+    }
+  }
+
+  if (!target && typeof fallbackTimestamp === 'number' && Number.isFinite(fallbackTimestamp)) {
+    target = new Date(fallbackTimestamp);
+  }
+
+  if (!target || Number.isNaN(target.getTime())) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat(undefined, {
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(target);
+}

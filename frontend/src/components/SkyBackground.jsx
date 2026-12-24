@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 import { useTheme } from '../themes/useTheme.js';
 import './SkyBackground.css';
 
-export function SkyBackground({ contained = false }) {
-  const { theme } = useTheme();
-  const { image, repeat, size, opacity, edgeFolds, scrim } = theme.background;
+function ClothSurface({ surfaceTheme, className = '' }) {
+  const { image, repeat, size, opacity, edgeFolds, scrim } = surfaceTheme.background;
+  const shadowColor = surfaceTheme.colors.clothShadow;
   const [loadedImageUrl, setLoadedImageUrl] = useState(null);
 
   useEffect(() => {
@@ -29,8 +29,8 @@ export function SkyBackground({ contained = false }) {
 
   return (
     <div
-      className={contained ? 'sky-background sky-background--contained' : 'sky-background'}
-      aria-hidden="true"
+      className={className ? `sky-background__surface ${className}` : 'sky-background__surface'}
+      style={{ backgroundColor: surfaceTheme.colors.cloth }}
     >
       {showTexture ? (
         <div
@@ -51,7 +51,57 @@ export function SkyBackground({ contained = false }) {
         />
       ) : null}
 
-      {edgeFolds ? <div className="sky-background__folds" /> : null}
+      {edgeFolds ? (
+        <div
+          className="sky-background__folds"
+          style={{
+            boxShadow: `
+              inset 16px 26px 54px -16px ${shadowColor},
+              inset -24px -42px 64px -16px ${shadowColor},
+              inset -8px 12px 32px -18px ${shadowColor},
+              inset 12px -10px 34px -18px ${shadowColor}
+            `,
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+export function SkyBackground({ contained = false }) {
+  const { theme, themeTransition } = useTheme();
+
+  return (
+    <div
+      className={contained ? 'sky-background sky-background--contained' : 'sky-background'}
+      aria-hidden="true"
+    >
+      {themeTransition ? (
+        <>
+          <ClothSurface surfaceTheme={themeTransition.fromTheme} />
+          <div key={themeTransition.id} className="sky-background__waterfall">
+            <ClothSurface surfaceTheme={theme} />
+          </div>
+          <div
+            key={`crest-${themeTransition.id}`}
+            className="sky-background__crest-track"
+          >
+            <svg
+              className="sky-background__crest"
+              viewBox="0 0 1200 44"
+              preserveAspectRatio="none"
+              focusable="false"
+            >
+              <path
+                d="M0 0 H1200 V14 C1040 38, 860 4, 640 24 C420 44, 210 8, 0 26 Z"
+                fill={theme.colors.cloth}
+              />
+            </svg>
+          </div>
+        </>
+      ) : (
+        <ClothSurface surfaceTheme={theme} />
+      )}
     </div>
   );
 }

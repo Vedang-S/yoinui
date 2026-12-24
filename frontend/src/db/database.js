@@ -4,6 +4,11 @@ import {
   normalizeMediaAttachments,
   validateEntryPayload,
 } from '../lib/entryValidation.js';
+import { getLocalTimeString } from '../lib/keepsakeDate.js';
+import {
+  DEFAULT_AMBIENCE_ID,
+  normalizeAmbienceId,
+} from '../lib/nightHushAudio.js';
 
 export const db = new Dexie('yoinui');
 
@@ -18,6 +23,15 @@ db.version(2).stores({
   entries: 'dateKey, monthKey, createdAt',
   media: 'id, entryDateKey, type, createdAt',
   drafts: 'dateKey',
+});
+
+db.version(3).stores({
+  months: 'monthKey, themeId',
+  settings: 'key',
+  entries: 'dateKey, monthKey, createdAt',
+  media: 'id, entryDateKey, type, createdAt',
+  drafts: 'dateKey',
+  customThemes: 'id, updatedAt',
 });
 
 const DRAFT_SYNC_PREFIX = 'yoinui:draft:';
@@ -69,6 +83,112 @@ export async function saveFavouriteThemeId(themeId) {
   await db.settings.put({
     key: 'favouriteThemeId',
     value: themeId,
+  });
+}
+
+const DEFAULT_SOUND_VOLUME = 0.55;
+
+function normalizeSoundVolume(value) {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return DEFAULT_SOUND_VOLUME;
+  }
+  return Math.max(0.1, Math.min(1, Number(value.toFixed(2))));
+}
+
+/**
+ * Reads persisted ambient soundscape and button sound settings from Dexie.
+ *
+ * @returns {Promise<{ enabled: boolean, volume: number, sfxEnabled: boolean, ambience: string }>}
+ */
+export async function getSoundSettings() {
+  const record = await db.settings.get('nightHush');
+  const raw = record?.value;
+  if (!raw || typeof raw !== 'object') {
+    return {
+      enabled: false,
+      volume: DEFAULT_SOUND_VOLUME,
+      sfxEnabled: true,
+      ambience: DEFAULT_AMBIENCE_ID,
+    };
+  }
+  return {
+    enabled: Boolean(raw.enabled),
+    volume: normalizeSoundVolume(raw.volume),
+    sfxEnabled: typeof raw.sfxEnabled === 'boolean' ? raw.sfxEnabled : true,
+    ambience: normalizeAmbienceId(raw.ambience),
+  };
+}
+
+/**
+ * Persists ambient soundscape and button sound settings in Dexie `settings`.
+ *
+ * @param {{ enabled?: boolean, volume?: number, sfxEnabled?: boolean, ambience?: string }} settings
+ */
+export async function saveSoundSettings({ enabled, volume, sfxEnabled, ambience }) {
+  const existing = (await db.settings.get('nightHush'))?.value ?? {};
+  await db.settings.put({
+    key: 'nightHush',
+    value: {
+      enabled: typeof enabled === 'boolean' ? enabled : Boolean(existing.enabled),
+      volume: normalizeSoundVolume(
+        typeof volume === 'number' ? volume : existing.volume,
+      ),
+      sfxEnabled:
+        typeof sfxEnabled === 'boolean'
+          ? sfxEnabled
+          : typeof existing.sfxEnabled === 'boolean'
+            ? existing.sfxEnabled
+            : true,
+      ambience: normalizeAmbienceId(
+        typeof ambience === 'string' ? ambience : existing.ambience,
+      ),
+    },
+  });
+}
+
+/**
+ * Checks whether the one-time month-swipe hint has been dismissed.
+ *
+ * @returns {Promise<boolean>}
+ */
+export async function getSwipeHintDismissed() {
+  const record = await db.settings.get('swipeHintDismissed');
+  return Boolean(record?.value);
+}
+
+/**
+ * Persists dismissal of the one-time month-swipe hint.
+ */
+export async function saveSwipeHintDismissed() {
+  await db.settings.put({
+    key: 'swipeHintDismissed',
+    value: true,
+  });
+}
+
+/**
+ * Reads the user's optional global background animation override, or null when
+ * using each cloth's own default motion.
+ *
+ * @returns {Promise<string | null>}
+ */
+export async function getAmbientMotionOverride() {
+  const record = await db.settings.get('ambientMotionOverride');
+  return typeof record?.value === 'string' && record.value.trim()
+    ? record.value.trim()
+    : null;
+}
+
+/**
+ * Persists the user's optional global background animation override (empty
+ * string clears the override back to each cloth's default).
+ *
+ * @param {string | null} motionId
+ */
+export async function saveAmbientMotionOverride(motionId) {
+  await db.settings.put({
+    key: 'ambientMotionOverride',
+    value: typeof motionId === 'string' ? motionId.trim() : '',
   });
 }
 
@@ -136,6 +256,7 @@ export async function saveTodayEntry({
       const isNew = !existing;
       const entrySeed = existing?.seed ?? seed;
       const createdAt = existing?.createdAt ?? timestamp;
+      const stitchedTime = existing?.stitchedTime ?? getLocalTimeString(now);
 
       const mediaRecords = validated.attachments.map((item) => ({
         id: item.id,
@@ -168,6 +289,7 @@ export async function saveTodayEntry({
         threadId: validated.threadId ?? existing?.threadId ?? null,
         text: validated.text,
         mediaIds: mediaRecords.map((m) => m.id),
+        stitchedTime,
         createdAt,
         updatedAt: timestamp,
       };
@@ -332,8 +454,45 @@ export async function getKeepsakeSummary() {
 }
 
 /**
- * Reads all persisted keepsake stores (`months`, `settings`, `entries`, `media`)
- * in one consistent snapshot for backup or export.
+ * Lists all user-created custom themes stored on this device.
+ */
+export async function listCustomThemes() {
+  return db.customThemes.orderBy('updatedAt').reverse().toArray();
+}
+
+/**
+ * Saves or updates a custom theme object in IndexedDB.
+ *
+ * @param {object} themeObj
+ */
+export async function saveCustomTheme(themeObj) {
+  if (!themeObj || typeof themeObj.id !== 'string' || !themeObj.id.trim()) {
+    throw new Error('Custom theme requires a valid ID.');
+  }
+  const now = Date.now();
+  const existing = await db.customThemes.get(themeObj.id);
+  const record = {
+    ...themeObj,
+    isCustom: true,
+    createdAt: existing?.createdAt ?? themeObj.createdAt ?? now,
+    updatedAt: now,
+  };
+  await db.customThemes.put(record);
+  return record;
+}
+
+/**
+ * Deletes a user-created custom theme by ID.
+ *
+ * @param {string} themeId
+ */
+export async function deleteCustomTheme(themeId) {
+  await db.customThemes.delete(themeId);
+}
+
+/**
+ * Reads all persisted keepsake stores (`months`, `settings`, `entries`, `media`,
+ * `customThemes`) in one consistent snapshot for backup or export.
  */
 export async function exportAllKeepsakeData() {
   return db.transaction(
@@ -342,14 +501,16 @@ export async function exportAllKeepsakeData() {
     db.settings,
     db.entries,
     db.media,
+    db.customThemes,
     async () => {
-      const [months, settings, entries, media] = await Promise.all([
+      const [months, settings, entries, media, customThemes] = await Promise.all([
         db.months.toArray(),
         db.settings.toArray(),
         db.entries.toArray(),
         db.media.toArray(),
+        db.customThemes.toArray(),
       ]);
-      return { months, settings, entries, media };
+      return { months, settings, entries, media, customThemes };
     },
   );
 }
@@ -384,6 +545,7 @@ export async function restoreKeepsakeData(archive, { mode = 'merge' } = {}) {
   const settings = Array.isArray(archive?.settings) ? archive.settings : [];
   const entries = Array.isArray(archive?.entries) ? archive.entries : [];
   const media = Array.isArray(archive?.media) ? archive.media : [];
+  const customThemes = Array.isArray(archive?.customThemes) ? archive.customThemes : [];
 
   if (mode !== 'merge' && mode !== 'replace') {
     throw new Error(`Unsupported restore mode: ${mode}`);
@@ -396,6 +558,7 @@ export async function restoreKeepsakeData(archive, { mode = 'merge' } = {}) {
     db.entries,
     db.media,
     db.drafts,
+    db.customThemes,
     async () => {
       if (mode === 'replace') {
         await Promise.all([
@@ -404,12 +567,14 @@ export async function restoreKeepsakeData(archive, { mode = 'merge' } = {}) {
           db.entries.clear(),
           db.media.clear(),
           db.drafts.clear(),
+          db.customThemes.clear(),
         ]);
 
         if (months.length > 0) await db.months.bulkPut(months);
         if (settings.length > 0) await db.settings.bulkPut(settings);
         if (entries.length > 0) await db.entries.bulkPut(entries);
         if (media.length > 0) await db.media.bulkPut(media);
+        if (customThemes.length > 0) await db.customThemes.bulkPut(customThemes);
 
         return {
           mode: 'replace',
@@ -419,6 +584,17 @@ export async function restoreKeepsakeData(archive, { mode = 'merge' } = {}) {
           mediaRestored: media.length,
           monthsRestored: months.length,
         };
+      }
+
+      for (const themeRecord of customThemes) {
+        if (!themeRecord?.id) continue;
+        const existing = await db.customThemes.get(themeRecord.id);
+        if (
+          !existing ||
+          (themeRecord.updatedAt ?? 0) > (existing.updatedAt ?? 0)
+        ) {
+          await db.customThemes.put(themeRecord);
+        }
       }
 
       let monthsRestored = 0;

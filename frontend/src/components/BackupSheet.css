@@ -334,7 +334,7 @@
   font-size: 1.85rem;
   font-weight: 400;
   line-height: 1;
-  color: var(--thread-gold);
+  color: var(--patch-action-text, var(--thread-gold));
   cursor: pointer;
   touch-action: manipulation;
 }

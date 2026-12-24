@@ -36,11 +36,11 @@ export function getTheme(themeId, customThemes) {
   if (!themeId) return fallback;
 
   if (customThemes instanceof Map && customThemes.has(themeId)) {
-    return normalizeTheme(customThemes.get(themeId), fallback);
+    return normalizeTheme({ ...customThemes.get(themeId), isCustom: true }, fallback);
   }
 
   if (customThemes && !(customThemes instanceof Map) && customThemes[themeId]) {
-    return normalizeTheme(customThemes[themeId], fallback);
+    return normalizeTheme({ ...customThemes[themeId], isCustom: true }, fallback);
   }
 
   return builtInThemes.get(themeId) ?? fallback;
@@ -57,11 +57,11 @@ export function listThemes(customThemes) {
 
   if (customThemes instanceof Map) {
     for (const [id, raw] of customThemes.entries()) {
-      all.set(id, normalizeTheme(raw, fallback));
+      all.set(id, normalizeTheme({ ...raw, isCustom: true }, fallback));
     }
   } else if (customThemes && typeof customThemes === 'object') {
     for (const [id, raw] of Object.entries(customThemes)) {
-      all.set(id, normalizeTheme(raw, fallback));
+      all.set(id, normalizeTheme({ ...raw, isCustom: true }, fallback));
     }
   }
 

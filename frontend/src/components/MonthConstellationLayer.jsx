@@ -155,6 +155,8 @@ export function MonthConstellationLayer({
   }
 
   const threadOpacity = ambient.personalThreadOpacity ?? 0.22;
+  const threadColor =
+    theme.colors[ambient.personalThreadColorToken] ?? theme.colors.threadSoft;
 
   return (
     <svg
@@ -205,7 +207,7 @@ export function MonthConstellationLayer({
                 key={`pe-${item.id}-${pIdx}`}
                 d={info.d}
                 fill="none"
-                stroke={theme.colors.threadSoft}
+                stroke={threadColor}
                 strokeWidth="1.05"
                 strokeDasharray="2.5 5.5"
                 strokeLinecap="round"

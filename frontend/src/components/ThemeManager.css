@@ -1,0 +1,201 @@
+.theme-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.theme-manager__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.theme-manager__note,
+.theme-manager__empty {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.48;
+  color: var(--thread-soft);
+}
+
+.theme-manager__head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-manager__create-btn,
+.theme-manager__randomize-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px dashed var(--thread-gold);
+  border-radius: 6px;
+  background-color: var(--cloth-light);
+  font-family: var(--font-ui);
+  font-size: 0.94rem;
+  font-weight: 500;
+  color: var(--thread-gold);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity var(--motion-subtle) ease-out;
+}
+
+.theme-manager__randomize-btn {
+  border-color: color-mix(in srgb, var(--thread-soft) 55%, transparent);
+  color: var(--thread);
+}
+
+.theme-manager__create-btn:hover,
+.theme-manager__randomize-btn:hover {
+  opacity: 0.86;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-manager__create-btn,
+  .theme-manager__randomize-btn {
+    transition: none;
+  }
+}
+
+.theme-manager__group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.theme-manager__subheading {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--thread);
+}
+
+.theme-manager__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-height: 292px;
+  overflow-y: auto;
+  padding: 2px 4px 4px 2px;
+  scrollbar-width: thin;
+}
+
+@media (min-width: 520px) {
+  .theme-manager__list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.theme-manager__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px;
+  border: 1px dashed color-mix(in srgb, var(--thread-soft) 35%, transparent);
+  border-radius: 10px;
+  background-color: var(--cloth-light);
+}
+
+.theme-manager__card--active {
+  border-style: solid;
+  border-color: var(--thread-gold);
+}
+
+.theme-manager__pick {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.theme-manager__tile-banner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  height: 44px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--thread-soft) 24%, transparent);
+}
+
+.theme-manager__swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.theme-manager__swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--thread) 32%, transparent);
+}
+
+.theme-manager__name {
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.22;
+  color: var(--thread);
+}
+
+.theme-manager__badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-manager__badge {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  color: var(--thread-gold);
+}
+
+.theme-manager__badge--soft {
+  color: var(--thread-soft);
+}
+
+.theme-manager__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.theme-manager__link {
+  min-height: 44px;
+  padding: 4px 2px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 0.82rem;
+  color: var(--thread-gold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.theme-manager__link--soft {
+  color: var(--thread-soft);
+}

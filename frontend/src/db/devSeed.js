@@ -21,6 +21,19 @@ const SAMPLE_LINES = [
 
 const SAMPLE_THREADS = ['linen', 'gold', 'rose', 'sage', 'mist', 'clay'];
 
+const SAMPLE_TIMES = [
+  '21:14',
+  '22:38',
+  '19:45',
+  '08:20',
+  '23:12',
+  '00:42',
+  '18:05',
+  '20:51',
+  '01:18',
+  '17:30',
+];
+
 function buildSampleDateKey(monthKey, day) {
   return `${monthKey}-${String(day).padStart(2, '0')}`;
 }
@@ -70,7 +83,16 @@ export async function seedTestSky(today, themeId) {
       const existing = await db.entries.get(dateKey);
       if (existing) continue;
 
-      const timestamp = now - (targets.length - i) * 86400000;
+      const stitchedTime = SAMPLE_TIMES[i % SAMPLE_TIMES.length];
+      const [yearStr, monthStr] = monthKey.split('-');
+      const [hourStr, minStr] = stitchedTime.split(':');
+      const timestamp = new Date(
+        Number(yearStr),
+        Number(monthStr) - 1,
+        day,
+        Number(hourStr),
+        Number(minStr),
+      ).getTime();
       await db.entries.put({
         dateKey,
         monthKey,
@@ -79,6 +101,7 @@ export async function seedTestSky(today, themeId) {
         threadId: SAMPLE_THREADS[i % SAMPLE_THREADS.length],
         text: SAMPLE_LINES[i % SAMPLE_LINES.length],
         mediaIds: [],
+        stitchedTime,
         createdAt: timestamp,
         updatedAt: timestamp,
         isDevSample: true,

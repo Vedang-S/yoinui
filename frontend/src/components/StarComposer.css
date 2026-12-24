@@ -186,9 +186,41 @@
   border-color: color-mix(in srgb, var(--thread-soft) 52%, transparent);
 }
 
-.star-composer__media-btn--recording {
+.star-composer__media-btn--recording,
+.star-composer__media-btn--active {
   color: var(--thread-gold);
   border-color: var(--thread-gold);
+}
+
+.star-composer__sketch-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px dashed color-mix(in srgb, var(--thread-soft) 34%, transparent);
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--cloth-light) 65%, var(--cloth));
+}
+
+.star-composer__scrapbook-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.star-composer__sketch-done {
+  align-self: flex-end;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1px solid var(--thread-gold);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--thread-gold);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .star-composer__media-btn:disabled {
@@ -252,7 +284,7 @@
   padding: 12px 34px;
   border: none;
   background: transparent;
-  color: var(--thread-gold);
+  color: var(--patch-action-text, var(--thread-gold));
   font-family: var(--font-hand);
   font-size: 2rem;
   font-weight: 400;

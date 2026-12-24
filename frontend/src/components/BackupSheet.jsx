@@ -14,10 +14,13 @@ import {
 } from '../lib/backupCrypto.js';
 import {
   buildBackupFilename,
+  formatCountsSentence,
   formatKeepsakeMarkdown,
   formatKeepsakePlainJson,
   triggerFileDownload,
 } from '../lib/exportFormats.js';
+import { uiSounds } from '../lib/uiSounds.js';
+import { BackArrowButton } from './BackArrowButton.jsx';
 import { RoughPatch } from './RoughPatch.jsx';
 import { RoughStroke } from './RoughStroke.jsx';
 import { UnrollSheet } from './UnrollSheet.jsx';
@@ -29,18 +32,6 @@ const TABS = [
   { id: 'export', label: 'Export' },
 ];
 
-function formatCountsSentence({ entryCount, mediaCount }) {
-  if (!entryCount) {
-    return 'Open sky — nothing stitched yet.';
-  }
-  const starWord = entryCount === 1 ? 'star' : 'stars';
-  if (!mediaCount) {
-    return `${entryCount} stitched ${starWord} on this device`;
-  }
-  const mediaWord = mediaCount === 1 ? 'attachment' : 'attachments';
-  return `${entryCount} stitched ${starWord} · ${mediaCount} ${mediaWord} on this device`;
-}
-
 function formatBackupDate(isoString) {
   if (!isoString) return 'Unknown date';
   const parsed = new Date(isoString);
@@ -51,14 +42,16 @@ function formatBackupDate(isoString) {
   }).format(parsed);
 }
 
-export function BackupSheet({ onRestored, onClose }) {
-  const uid = useId();
+export function BackupPanels({
+  activeTab,
+  onRestored,
+  summary,
+  onRefreshSummary,
+  panelIdPrefix,
+}) {
+  const localUid = useId();
+  const uid = panelIdPrefix ?? localUid;
   const fileInputRef = useRef(null);
-
-  const [activeTab, setActiveTab] = useState('backup');
-  const [summary, setSummary] = useState(null);
-  const [summaryLoading, setSummaryLoading] = useState(true);
-  const [summaryError, setSummaryError] = useState(null);
 
   // Backup tab state
   const [passphrase, setPassphrase] = useState('');
@@ -87,56 +80,6 @@ export function BackupSheet({ onRestored, onClose }) {
 
   const webCryptoReady = isWebCryptoAvailable();
 
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadSummary() {
-      try {
-        const result = await getKeepsakeSummary();
-        if (!cancelled) {
-          setSummary(result);
-          setSummaryError(null);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setSummaryError(
-            err instanceof Error ? err.message : 'Unable to read local sky counts.',
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setSummaryLoading(false);
-        }
-      }
-    }
-
-    loadSummary();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const refreshSummary = async () => {
-    try {
-      const next = await getKeepsakeSummary();
-      setSummary(next);
-      setSummaryError(null);
-    } catch {
-      // Keep prior summary state if refresh fails
-    }
-  };
-
-  const handleTabKeyDown = (event, index) => {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-    event.preventDefault();
-    const delta = event.key === 'ArrowRight' ? 1 : -1;
-    const nextIdx = (index + delta + TABS.length) % TABS.length;
-    const nextId = TABS[nextIdx].id;
-    setActiveTab(nextId);
-    const nextButton = document.getElementById(`${uid}-tab-${nextId}`);
-    nextButton?.focus();
-  };
-
   const handleCreateBackup = async (event) => {
     event.preventDefault();
     setBackupError(null);
@@ -162,6 +105,7 @@ export function BackupSheet({ onRestored, onClose }) {
     }
 
     setBackupBusy(true);
+    uiSounds.playTap();
     try {
       const snapshot = await exportAllKeepsakeData();
       const archive = await serializeKeepsakeArchive(snapshot);
@@ -223,6 +167,7 @@ export function BackupSheet({ onRestored, onClose }) {
     }
 
     setUnlockBusy(true);
+    uiSounds.playTap();
     try {
       const archive = await decryptKeepsakeEnvelope(parsedEnvelope, restorePassphrase);
       setUnlockedArchive(archive);
@@ -241,10 +186,11 @@ export function BackupSheet({ onRestored, onClose }) {
     setRestoreError(null);
     setRestoreDoneMessage(null);
     setRestoreBusy(true);
+    uiSounds.playTap();
 
     try {
       const outcome = await restoreKeepsakeData(unlockedArchive, { mode: restoreMode });
-      await refreshSummary();
+      await onRefreshSummary?.();
       onRestored?.();
 
       setRestorePassphrase('');
@@ -287,6 +233,7 @@ export function BackupSheet({ onRestored, onClose }) {
     }
 
     setExportBusy(true);
+    uiSounds.playTap();
     try {
       const snapshot = await exportAllKeepsakeData();
       if (kind === 'md') {
@@ -312,71 +259,17 @@ export function BackupSheet({ onRestored, onClose }) {
   const hasEntries = (summary?.entryCount ?? 0) > 0;
 
   return (
-    <UnrollSheet ariaLabel="Backup, restore and export" onClose={onClose}>
-      <div className="backup-sheet">
-        <div className="backup-sheet__topbar">
-          <button type="button" className="backup-sheet__back" onClick={onClose}>
-            <span>Back to sky</span>
-            <RoughStroke variant="small-underline" seed={43} width={76} height={7} />
-          </button>
-        </div>
+    <>
+      {!webCryptoReady ? (
+        <RoughPatch seed={89} tone="muted" className="backup-sheet__callout">
+          <div className="backup-sheet__callout-inner" role="alert">
+            Encrypted backups require browser Web Crypto support (available in HTTPS or
+            localhost contexts). Plain exports still work below.
+          </div>
+        </RoughPatch>
+      ) : null}
 
-        <header className="backup-sheet__header">
-          <h2 className="backup-sheet__title">Keep your sky safe</h2>
-          <RoughStroke variant="underline" seed={71} width={196} height={13} />
-          <p className="backup-sheet__subtitle" role="status">
-            {summaryLoading
-              ? 'Counting stitched stars…'
-              : summaryError
-                ? summaryError
-                : formatCountsSentence(summary ?? { entryCount: 0, mediaCount: 0 })}
-          </p>
-        </header>
-
-        {!webCryptoReady ? (
-          <RoughPatch seed={89} tone="muted" className="backup-sheet__callout">
-            <div className="backup-sheet__callout-inner" role="alert">
-              Encrypted backups require browser Web Crypto support (available in HTTPS or
-              localhost contexts). Plain exports still work below.
-            </div>
-          </RoughPatch>
-        ) : null}
-
-        <div className="backup-sheet__tabs" role="tablist" aria-label="Backup actions">
-          {TABS.map((tab, index) => {
-            const selected = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                id={`${uid}-tab-${tab.id}`}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                aria-controls={`${uid}-panel-${tab.id}`}
-                tabIndex={selected ? 0 : -1}
-                className={
-                  selected
-                    ? 'backup-sheet__tab backup-sheet__tab--active'
-                    : 'backup-sheet__tab'
-                }
-                onClick={() => setActiveTab(tab.id)}
-                onKeyDown={(event) => handleTabKeyDown(event, index)}
-              >
-                <span>{tab.label}</span>
-                {selected ? (
-                  <RoughStroke
-                    variant="small-underline"
-                    seed={101 + index * 7}
-                    width={52}
-                    height={7}
-                  />
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-
-        {activeTab === 'backup' ? (
+      {activeTab === 'backup' ? (
           <section
             id={`${uid}-panel-backup`}
             role="tabpanel"
@@ -681,7 +574,127 @@ export function BackupSheet({ onRestored, onClose }) {
               </p>
             ) : null}
           </section>
-        ) : null}
+      ) : null}
+    </>
+  );
+}
+
+export function BackupSheet({ onRestored, onClose }) {
+  const uid = useId();
+  const [activeTab, setActiveTab] = useState('backup');
+  const [summary, setSummary] = useState(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [summaryError, setSummaryError] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadSummary() {
+      try {
+        const result = await getKeepsakeSummary();
+        if (!cancelled) {
+          setSummary(result);
+          setSummaryError(null);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setSummaryError(
+            err instanceof Error ? err.message : 'Unable to read local sky counts.',
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setSummaryLoading(false);
+        }
+      }
+    }
+
+    loadSummary();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const refreshSummary = async () => {
+    try {
+      const next = await getKeepsakeSummary();
+      setSummary(next);
+      setSummaryError(null);
+    } catch {
+      // Keep prior summary state if refresh fails
+    }
+  };
+
+  const handleTabKeyDown = (event, index) => {
+    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    event.preventDefault();
+    const delta = event.key === 'ArrowRight' ? 1 : -1;
+    const nextIdx = (index + delta + TABS.length) % TABS.length;
+    const nextId = TABS[nextIdx].id;
+    setActiveTab(nextId);
+    document.getElementById(`${uid}-tab-${nextId}`)?.focus();
+  };
+
+  return (
+    <UnrollSheet ariaLabel="Backup, restore and export" onClose={onClose}>
+      <div className="backup-sheet">
+        <div className="backup-sheet__topbar">
+          <BackArrowButton onClick={onClose} label="Back to sky" seed={43} />
+        </div>
+
+        <header className="backup-sheet__header">
+          <h2 className="backup-sheet__title">Keep your sky safe</h2>
+          <RoughStroke variant="underline" seed={71} width={196} height={13} />
+          <p className="backup-sheet__subtitle" role="status">
+            {summaryLoading
+              ? 'Counting stitched stars…'
+              : summaryError
+                ? summaryError
+                : formatCountsSentence(summary ?? { entryCount: 0, mediaCount: 0 })}
+          </p>
+        </header>
+
+        <div className="backup-sheet__tabs" role="tablist" aria-label="Backup actions">
+          {TABS.map((tab, index) => {
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                id={`${uid}-tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`${uid}-panel-${tab.id}`}
+                tabIndex={selected ? 0 : -1}
+                className={
+                  selected
+                    ? 'backup-sheet__tab backup-sheet__tab--active'
+                    : 'backup-sheet__tab'
+                }
+                onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(event) => handleTabKeyDown(event, index)}
+              >
+                <span>{tab.label}</span>
+                {selected ? (
+                  <RoughStroke
+                    variant="small-underline"
+                    seed={101 + index * 7}
+                    width={52}
+                    height={7}
+                  />
+                ) : null}
+              </button>
+            );
+          })}
+        </div>
+
+        <BackupPanels
+          activeTab={activeTab}
+          onRestored={onRestored}
+          summary={summary}
+          onRefreshSummary={refreshSummary}
+          panelIdPrefix={uid}
+        />
       </div>
     </UnrollSheet>
   );

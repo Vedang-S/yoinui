@@ -34,6 +34,7 @@ test('formatKeepsakeMarkdown groups chronologically by month and formats photo, 
         dateKey: '2026-11-05',
         monthKey: '2026-11',
         day: 5,
+        stitchedTime: '21:14',
         text: 'Cooked soup from the fridge.',
       },
     ],
@@ -47,6 +48,8 @@ test('formatKeepsakeMarkdown groups chronologically by month and formats photo, 
   const novIdx = md.indexOf('November 2026');
   const decIdx = md.indexOf('December 2026');
   assert.ok(novIdx !== -1 && decIdx !== -1 && novIdx < decIdx);
+  assert.match(md, /\*Stitched at .*\d+:\d{2}.*\*/);
+  assert.equal((md.match(/\*Stitched at /g) || []).length, 1);
   assert.match(md, /\*\[Photo attached\]\*/);
   assert.match(md, /\*\[Voice note · 1:05\]\*/);
   assert.match(md, /\*\[Attachment: video\]\*/);

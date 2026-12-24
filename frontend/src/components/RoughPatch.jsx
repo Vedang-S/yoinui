@@ -153,7 +153,10 @@ export function RoughPatch({
   }, []);
 
   const showImage = Boolean(patchImage && loadedImageUrl === patchImage);
-  const fillColor = colors[patchSpec.fillToken] ?? colors.clothLight;
+  const fillColor =
+    tone === 'gold' && patchSpec.actionFill
+      ? patchSpec.actionFill
+      : (colors[patchSpec.fillToken] ?? colors.clothLight);
   const accentColor = colors[patchSpec.accentToken] ?? colors.threadGold;
   const brushStyle = patchSpec.brushStyle ?? 'zigzag';
   const washOpacity = patchSpec.washOpacity ?? 0.92;

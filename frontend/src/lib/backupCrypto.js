@@ -75,6 +75,7 @@ export async function serializeKeepsakeArchive({
   settings = [],
   entries = [],
   media = [],
+  customThemes = [],
   exportedAt = new Date().toISOString(),
 }) {
   const serializedMedia = [];
@@ -109,7 +110,11 @@ export async function serializeKeepsakeArchive({
     settings: settings.map((s) => ({ ...s })),
     entries: entries.map((e) => ({ ...e })),
     media: serializedMedia,
-    customThemes: [],
+    customThemes: Array.isArray(customThemes)
+      ? customThemes
+          .filter((t) => t && typeof t === 'object' && typeof t.id === 'string')
+          .map((t) => ({ ...t }))
+      : [],
   };
 }
 
@@ -159,6 +164,10 @@ export function deserializeKeepsakeArchive(rawPayload) {
       threadId: typeof entry.threadId === 'string' ? entry.threadId : null,
       text: typeof entry.text === 'string' ? entry.text : '',
       mediaIds: Array.isArray(entry.mediaIds) ? [...entry.mediaIds] : [],
+      stitchedTime:
+        typeof entry.stitchedTime === 'string' && entry.stitchedTime.trim()
+          ? entry.stitchedTime.trim()
+          : null,
       createdAt: entry.createdAt,
       updatedAt: entry.updatedAt,
     };
@@ -227,7 +236,11 @@ export function deserializeKeepsakeArchive(rawPayload) {
     settings: normalizedSettings,
     entries: normalizedEntries,
     media: normalizedMedia,
-    customThemes: Array.isArray(rawPayload.customThemes) ? rawPayload.customThemes : [],
+    customThemes: Array.isArray(rawPayload.customThemes)
+      ? rawPayload.customThemes
+          .filter((t) => t && typeof t === 'object' && typeof t.id === 'string' && t.id.trim())
+          .map((t) => ({ ...t }))
+      : [],
   };
 }
 

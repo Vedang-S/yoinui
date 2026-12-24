@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <!-- Soft cream cotton highlights -->
+  <g stroke="#fff8ee" stroke-opacity="0.3" stroke-width="0.75" stroke-linecap="round">
+    <path d="M4 9h68M94 9h112M218 9h20" />
+    <path d="M12 23h130M160 23h70" />
+    <path d="M0 37h48M64 37h94M174 37h64" />
+    <path d="M18 52h84M124 52h104" />
+    <path d="M0 67h72M90 67h120" />
+    <path d="M22 82h124M168 82h66" />
+    <path d="M6 97h56M82 97h90M190 97h46" />
+    <path d="M14 112h110M146 112h82" />
+    <path d="M0 127h66M86 127h126" />
+    <path d="M20 142h116M156 142h80" />
+    <path d="M8 157h50M78 157h136" />
+    <path d="M16 172h132M168 172h64" />
+    <path d="M0 187h90M110 187h116" />
+    <path d="M24 202h102M150 202h84" />
+    <path d="M4 217h74M96 217h114" />
+    <path d="M14 232h120M156 232h80" />
+  </g>
+
+  <!-- Subtle toasted cocoa woven fibers -->
+  <g stroke="#805a46" stroke-opacity="0.068" stroke-width="0.72" stroke-linecap="round">
+    <path d="M8 15h88M118 15h110" />
+    <path d="M0 30h64M84 30h136" />
+    <path d="M24 44h116M162 44h76" />
+    <path d="M4 59h82M108 59h124" />
+    <path d="M16 74h108M146 74h92" />
+    <path d="M0 89h54M76 89h144" />
+    <path d="M20 104h120M162 104h76" />
+    <path d="M6 119h96M124 119h114" />
+    <path d="M14 134h110M148 134h88" />
+    <path d="M0 149h78M98 149h132" />
+    <path d="M22 164h106M154 164h82" />
+    <path d="M10 179h86M118 179h114" />
+    <path d="M0 194h64M88 194h140" />
+    <path d="M18 209h116M156 209h82" />
+    <path d="M6 224h94M124 224h114" />
+
+    <path d="M18 6v84M18 114v114" />
+    <path d="M48 18v104M48 146v86" />
+    <path d="M82 4v78M82 106v122" />
+    <path d="M116 20v112M116 156v78" />
+    <path d="M148 8v92M148 124v110" />
+    <path d="M182 22v110M182 154v80" />
+    <path d="M214 6v88M214 118v116" />
+  </g>
+
+  <!-- Faint cocoa-bean flecks and cozy uneven slubs -->
+  <g stroke="#5c3a2c" stroke-opacity="0.095" stroke-linecap="round">
+    <path d="M18 46v24" stroke-width="1.2" />
+    <path d="M82 178v28" stroke-width="1.15" />
+    <path d="M148 64v32" stroke-width="1.1" />
+    <path d="M214 134v26" stroke-width="1.15" />
+    <path d="M48 116l5 2" stroke-width="1.1" />
+    <path d="M182 48l-4 3" stroke-width="1.05" />
+  </g>
+  <g fill="#5c3a2c" fill-opacity="0.085">
+    <circle cx="34" cy="39" r="0.95" />
+    <circle cx="94" cy="128" r="0.85" />
+    <circle cx="164" cy="28" r="0.8" />
+    <circle cx="204" cy="196" r="0.9" />
+    <circle cx="66" cy="212" r="0.8" />
+    <circle cx="132" cy="96" r="0.75" />
+    <circle cx="188" cy="148" r="0.8" />
+    <circle cx="24" cy="166" r="0.75" />
+  </g>
+</svg>

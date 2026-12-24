@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <!-- Subtle mulberry paper fibers -->
+  <g stroke="#efe5dc" stroke-opacity="0.028" stroke-width="0.72" stroke-linecap="round">
+    <path d="M5 11h68M94 11h114M220 11h18" />
+    <path d="M12 27h130M162 27h68" />
+    <path d="M0 43h44M62 43h98M178 43h60" />
+    <path d="M18 59h88M128 59h102" />
+    <path d="M0 75h74M92 75h120" />
+    <path d="M24 91h124M170 91h66" />
+    <path d="M6 107h58M84 107h94M196 107h42" />
+    <path d="M14 123h108M144 123h84" />
+    <path d="M0 139h66M86 139h128" />
+    <path d="M22 155h116M158 155h80" />
+    <path d="M8 171h52M78 171h134" />
+    <path d="M16 187h132M168 187h64" />
+    <path d="M0 203h88M108 203h118" />
+    <path d="M26 219h102M150 219h88" />
+    <path d="M4 234h64M88 234h128" />
+
+    <path d="M9 6v78M9 106v116" />
+    <path d="M25 18v116M25 158v76" />
+    <path d="M41 2v62M41 86v106" />
+    <path d="M59 14v98M59 134v106" />
+    <path d="M77 26v126M77 174v66" />
+    <path d="M95 6v84M95 112v116" />
+    <path d="M113 22v108M113 152v88" />
+    <path d="M131 0v94M131 118v112" />
+    <path d="M149 16v118M149 154v86" />
+    <path d="M167 8v76M167 106v124" />
+    <path d="M185 24v112M185 158v82" />
+    <path d="M203 4v96M203 124v106" />
+    <path d="M221 18v122M221 164v76" />
+  </g>
+  <g stroke="#130b15" stroke-opacity="0.095" stroke-width="0.85" stroke-linecap="round">
+    <path d="M8 18h94M122 18h108" />
+    <path d="M0 34h64M86 34h136" />
+    <path d="M26 50h118M166 50h74" />
+    <path d="M4 66h82M108 66h124" />
+    <path d="M18 82h104M144 82h96" />
+    <path d="M0 98h52M74 98h148" />
+    <path d="M20 114h126M168 114h72" />
+    <path d="M6 130h94M124 130h116" />
+    <path d="M14 146h112M148 146h92" />
+    <path d="M0 162h76M98 162h134" />
+    <path d="M24 178h106M154 178h86" />
+    <path d="M10 194h88M118 194h114" />
+    <path d="M0 210h62M86 210h142" />
+    <path d="M18 226h118M156 226h84" />
+
+    <path d="M17 8v96M17 126v114" />
+    <path d="M33 24v104M33 150v90" />
+    <path d="M49 0v74M49 98v134" />
+    <path d="M67 18v118M67 158v82" />
+    <path d="M85 6v88M85 118v118" />
+    <path d="M103 28v112M103 164v76" />
+    <path d="M121 10v92M121 124v116" />
+    <path d="M139 0v108M139 132v108" />
+    <path d="M157 20v96M157 140v100" />
+    <path d="M175 6v114M175 146v94" />
+    <path d="M193 26v92M193 142v98" />
+    <path d="M211 12v106M211 142v98" />
+    <path d="M229 4v88M229 116v124" />
+  </g>
+</svg>

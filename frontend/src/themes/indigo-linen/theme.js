@@ -2,7 +2,7 @@ import weaveUrl from './weave.svg';
 
 const indigoLinenTheme = {
   id: 'indigo-linen',
-  name: 'Indigo linen',
+  name: 'Midnight Loom',
   colorScheme: 'dark',
   colors: {
     clothShadow: '#03060a',
@@ -99,6 +99,7 @@ const indigoLinenTheme = {
     subtleTransitionMs: 180,
     ambient: {
       kind: 'stitched-night-sky',
+      motion: 'shooting-stars',
       constellations: true,
       constellationOpacityMin: 0.16,
       constellationOpacityMax: 0.38,

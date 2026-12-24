@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+  <!-- Laid cotton-rag parchment highlights -->
+  <g stroke="#fffaf0" stroke-opacity="0.28" stroke-width="0.75" stroke-linecap="round">
+    <path d="M2 8h72M96 8h108M216 8h22" />
+    <path d="M14 21h128M162 21h68" />
+    <path d="M0 34h46M62 34h94M172 34h66" />
+    <path d="M16 48h88M124 48h106" />
+    <path d="M0 62h70M88 62h124" />
+    <path d="M22 76h122M166 76h70" />
+    <path d="M4 90h58M80 90h92M192 90h46" />
+    <path d="M12 105h112M146 105h84" />
+    <path d="M0 120h68M86 120h126" />
+    <path d="M20 135h118M156 135h80" />
+    <path d="M6 150h52M78 150h134" />
+    <path d="M18 166h130M168 166h64" />
+    <path d="M0 182h92M112 182h114" />
+    <path d="M24 197h104M150 197h86" />
+    <path d="M4 212h74M98 212h112" />
+    <path d="M14 228h122M158 228h78" />
+  </g>
+
+  <!-- Broken warm taupe laid lines & vertical chain lines -->
+  <g stroke="#8f7a5b" stroke-opacity="0.065" stroke-width="0.7" stroke-linecap="round">
+    <path d="M8 14h90M120 14h108" />
+    <path d="M0 28h66M86 28h134" />
+    <path d="M26 42h114M164 42h74" />
+    <path d="M4 56h84M110 56h122" />
+    <path d="M18 70h106M146 70h92" />
+    <path d="M0 84h54M76 84h144" />
+    <path d="M20 98h122M164 98h74" />
+    <path d="M6 113h96M126 113h112" />
+    <path d="M14 128h110M148 128h88" />
+    <path d="M0 143h78M100 143h130" />
+    <path d="M24 158h104M154 158h82" />
+    <path d="M10 174h86M116 174h116" />
+    <path d="M0 189h64M88 189h140" />
+    <path d="M18 205h116M156 205h82" />
+    <path d="M6 220h94M124 220h114" />
+    <path d="M16 235h108M148 235h90" />
+
+    <path d="M14 4v82M14 112v116" />
+    <path d="M42 16v104M42 146v86" />
+    <path d="M74 2v78M74 104v124" />
+    <path d="M106 18v112M106 154v80" />
+    <path d="M138 8v92M138 124v110" />
+    <path d="M170 20v114M170 158v78" />
+    <path d="M202 6v88M202 118v114" />
+    <path d="M230 18v116M230 158v76" />
+  </g>
+
+  <!-- Subtle deckled vertical slubs & organic rag flecks -->
+  <g stroke="#735e43" stroke-opacity="0.09" stroke-linecap="round">
+    <path d="M14 42v26" stroke-width="1.15" />
+    <path d="M42 172v34" stroke-width="1.05" />
+    <path d="M74 84v22" stroke-width="1.2" />
+    <path d="M106 196v30" stroke-width="1.1" />
+    <path d="M138 30v38" stroke-width="1.15" />
+    <path d="M170 144v28" stroke-width="1.05" />
+    <path d="M202 62v32" stroke-width="1.15" />
+    <path d="M230 118v24" stroke-width="1.0" />
+    <path d="M58 122l6 2" stroke-width="1.1" />
+    <path d="M124 64l-5 3" stroke-width="1.05" />
+    <path d="M188 192l7 1" stroke-width="1.05" />
+    <path d="M92 222l5-2" stroke-width="1.0" />
+  </g>
+  <g fill="#735e43" fill-opacity="0.08">
+    <circle cx="29" cy="53" r="0.9" />
+    <circle cx="84" cy="141" r="0.8" />
+    <circle cx="151" cy="29" r="0.85" />
+    <circle cx="195" cy="112" r="0.75" />
+    <circle cx="218" cy="204" r="0.9" />
+    <circle cx="62" cy="198" r="0.75" />
+    <circle cx="117" cy="109" r="0.7" />
+    <circle cx="176" cy="74" r="0.8" />
+    <circle cx="38" cy="226" r="0.75" />
+    <circle cx="144" cy="176" r="0.7" />
+  </g>
+</svg>

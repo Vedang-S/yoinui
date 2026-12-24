@@ -1,7 +1,10 @@
-import { formatDateKeyParts } from '../lib/keepsakeDate.js';
+import { formatDateKeyParts, formatStitchTime } from '../lib/keepsakeDate.js';
 import { getStarSeed } from '../lib/starField.js';
+import { uiSounds } from '../lib/uiSounds.js';
+import { BackArrowButton } from './BackArrowButton.jsx';
 import { MediaAttachment } from './MediaAttachment.jsx';
 import { RoughStroke } from './RoughStroke.jsx';
+import { ScrapbookCanvasView } from './ScrapbookCanvasView.jsx';
 import { StitchedStar } from './StitchedStar.jsx';
 import { UnrollSheet } from './UnrollSheet.jsx';
 import './DayMemoryView.css';
@@ -19,18 +22,34 @@ export function DayMemoryView({
 }) {
   const parts = formatDateKeyParts(dateKey);
   const seed = entry?.seed ?? getStarSeed(dateKey);
+  const stitchedTimeLabel = entry
+    ? formatStitchTime(entry.stitchedTime, entry.createdAt)
+    : null;
+  const sketchItem = media.find((item) => item.type === 'sketch') ?? null;
+  const canvasPhotos = media.filter(
+    (item) =>
+      item.type === 'photo' &&
+      (item.meta?.layout?.inCanvas || Boolean(sketchItem)),
+  );
+  const otherMedia = media.filter(
+    (item) => item !== sketchItem && !canvasPhotos.includes(item),
+  );
 
   return (
     <UnrollSheet ariaLabel={parts.displayDate} onClose={onClose}>
       <article className="day-memory">
         <div className="day-memory__topbar">
-          <button type="button" className="day-memory__action" onClick={onClose}>
-            <span>Back to sky</span>
-            <RoughStroke variant="small-underline" seed={seed + 3} width={76} height={7} />
-          </button>
+          <BackArrowButton onClick={onClose} label="Back to sky" seed={seed + 3} />
 
           {canEdit && !isLoading && entry ? (
-            <button type="button" className="day-memory__action" onClick={onEdit}>
+            <button
+              type="button"
+              className="day-memory__action"
+              onClick={() => {
+                uiSounds.playTap();
+                onEdit?.();
+              }}
+            >
               <span>Edit</span>
               <RoughStroke variant="small-underline" seed={seed + 5} width={36} height={7} />
             </button>
@@ -40,7 +59,17 @@ export function DayMemoryView({
         <header className="day-memory__header">
           <h2 className="day-memory__title">{parts.displayDate}</h2>
           <RoughStroke variant="underline" seed={seed + 7} width={210} height={13} />
-          <p className="day-memory__year">{parts.year}</p>
+          <p className="day-memory__year">
+            <span>{parts.year}</span>
+            {stitchedTimeLabel ? (
+              <>
+                <span className="day-memory__meta-dot" aria-hidden="true">·</span>
+                <time dateTime={entry?.stitchedTime || undefined}>
+                  stitched at {stitchedTimeLabel}
+                </time>
+              </>
+            ) : null}
+          </p>
         </header>
 
         <div className="day-memory__star-wrap">
@@ -71,9 +100,17 @@ export function DayMemoryView({
           <div className="day-memory__body">
             {entry.text ? <p className="day-memory__text">{entry.text}</p> : null}
 
-            {media.length > 0 ? (
+            {sketchItem || canvasPhotos.length > 0 || otherMedia.length > 0 ? (
               <div className="day-memory__media">
-                {media.map((item) => (
+                {sketchItem || canvasPhotos.length > 0 ? (
+                  <ScrapbookCanvasView
+                    photos={canvasPhotos}
+                    sketchItem={sketchItem}
+                    strokes={sketchItem?.meta?.strokes}
+                    stickers={sketchItem?.meta?.stickers}
+                  />
+                ) : null}
+                {otherMedia.map((item) => (
                   <MediaAttachment key={item.id} item={item} />
                 ))}
               </div>

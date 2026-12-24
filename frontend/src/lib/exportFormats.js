@@ -1,4 +1,8 @@
-import { formatDateKeyParts, getMonthMetadata } from './keepsakeDate.js';
+import {
+  formatDateKeyParts,
+  formatStitchTime,
+  getMonthMetadata,
+} from './keepsakeDate.js';
 
 function formatDuration(durationSec) {
   if (typeof durationSec !== 'number' || !Number.isFinite(durationSec) || durationSec < 0) {
@@ -18,6 +22,16 @@ function formatAttachmentLine(item) {
   if (item.type === 'voice') {
     const dur = formatDuration(item.meta?.durationSec);
     return dur ? `*[Voice note · ${dur}]*` : '*[Voice note attached]*';
+  }
+  if (item.type === 'sketch') {
+    const hasStrokes =
+      Array.isArray(item.meta?.strokes) && item.meta.strokes.length > 0;
+    const hasStickers =
+      Array.isArray(item.meta?.stickers) && item.meta.stickers.length > 0;
+    if (hasStrokes && hasStickers) return '*[Hand-drawn sketch & stickers]*';
+    if (hasStrokes) return '*[Hand-drawn sketch]*';
+    if (hasStickers) return '*[Stickers attached]*';
+    return '*[Sketch attached]*';
   }
   return `*[Attachment: ${item.type || 'media'}]*`;
 }
@@ -68,6 +82,11 @@ export function formatKeepsakeMarkdown({
 
     const dayHeading = formatDateKeyParts(entry.dateKey).displayDate;
     lines.push('', `### ${dayHeading}`);
+
+    const timeLabel = formatStitchTime(entry.stitchedTime, entry.createdAt);
+    if (timeLabel) {
+      lines.push(`*Stitched at ${timeLabel}*`);
+    }
 
     if (typeof entry.text === 'string' && entry.text.trim()) {
       lines.push('', entry.text.trim());
@@ -132,6 +151,24 @@ export function buildBackupFilename(prefix, extension, date = new Date()) {
   const m = String(date.getMonth() + 1).padStart(2, '0');
   const d = String(date.getDate()).padStart(2, '0');
   return `${prefix}-${y}-${m}-${d}.${extension}`;
+}
+
+/**
+ * Formats lightweight keepsake counts for UI headers and summaries.
+ *
+ * @param {{ entryCount?: number, mediaCount?: number }} counts
+ * @returns {string}
+ */
+export function formatCountsSentence({ entryCount = 0, mediaCount = 0 }) {
+  if (!entryCount) {
+    return 'Open sky — nothing stitched yet.';
+  }
+  const starWord = entryCount === 1 ? 'star' : 'stars';
+  if (!mediaCount) {
+    return `${entryCount} stitched ${starWord} on this device`;
+  }
+  const mediaWord = mediaCount === 1 ? 'attachment' : 'attachments';
+  return `${entryCount} stitched ${starWord} · ${mediaCount} ${mediaWord} on this device`;
 }
 
 /**

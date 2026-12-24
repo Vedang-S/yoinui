@@ -7,6 +7,7 @@ import {
   saveTextDraftSync,
   saveTodayEntry,
 } from '../db/database.js';
+import { createCanvasPhotoLayout } from '../lib/mediaLayout.js';
 import {
   createMediaId,
   formatDuration,
@@ -15,15 +16,20 @@ import {
   preparePhotoAttachment,
 } from '../lib/mediaUtils.js';
 import { getStarSeed } from '../lib/starField.js';
+import { nightHushController } from '../lib/nightHushAudio.js';
+import { uiSounds } from '../lib/uiSounds.js';
 import { useTheme } from '../themes/useTheme.js';
+import { BackArrowButton } from './BackArrowButton.jsx';
 import { MediaAttachment } from './MediaAttachment.jsx';
 import { RoughPatch } from './RoughPatch.jsx';
 import { RoughStroke } from './RoughStroke.jsx';
+import { ScrapbookCanvasView } from './ScrapbookCanvasView.jsx';
+import { ScrapbookDrawPad } from './ScrapbookDrawPad.jsx';
 import { StitchedStar } from './StitchedStar.jsx';
 import { UnrollSheet } from './UnrollSheet.jsx';
 import './StarComposer.css';
 
-function PhotoIcon() {
+function SketchIcon() {
   return (
     <svg
       width="18"
@@ -36,9 +42,8 @@ function PhotoIcon() {
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <circle cx="8.5" cy="10" r="1.5" />
-      <path d="M21 15l-4.5-4.5L7 19" />
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
     </svg>
   );
 }
@@ -165,6 +170,13 @@ export function StarComposer({
   const [isPreparingMedia, setIsPreparingMedia] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingMs, setRecordingMs] = useState(0);
+  const [canvasOpen, setCanvasOpen] = useState(() =>
+    initialMedia.some((item) => item.type === 'photo' || item.type === 'sketch'),
+  );
+  const [canvasTool, setCanvasTool] = useState(() =>
+    initialMedia.some((item) => item.type === 'photo') ? 'arrange' : 'draw',
+  );
+  const [selectedPhotoId, setSelectedPhotoId] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
@@ -196,6 +208,13 @@ export function StarComposer({
           setText(draft.text);
           setAttachments(draft.attachments);
           setThreadId(draft.threadId ?? initialEntry?.threadId ?? defaultThreadId);
+          if (
+            draft.attachments.some(
+              (item) => item.type === 'photo' || item.type === 'sketch',
+            )
+          ) {
+            setCanvasOpen(true);
+          }
         } else if (initialEntry) {
           setText(initialEntry.text ?? '');
           setAttachments(initialMedia);
@@ -225,6 +244,7 @@ export function StarComposer({
           track.stop();
         }
       }
+      nightHushController.resumeAfterRecording();
     };
   }, []);
 
@@ -252,6 +272,7 @@ export function StarComposer({
   };
 
   const handleSelectThread = (nextThreadId) => {
+    uiSounds.playTap();
     setThreadId(nextThreadId);
     persistDraftNow(text, attachments, nextThreadId);
   };
@@ -280,11 +301,24 @@ export function StarComposer({
 
     try {
       const prepared = await preparePhotoAttachment(file);
+      const currentPhotoCount = attachments.filter(
+        (item) => item.type === 'photo',
+      ).length;
+      const photoWithCanvasLayout = {
+        ...prepared,
+        meta: {
+          ...prepared.meta,
+          layout: createCanvasPhotoLayout(currentPhotoCount),
+        },
+      };
       setAttachments((prev) => {
-        const next = [...prev, prepared];
+        const next = [...prev, photoWithCanvasLayout];
         persistDraftNow(text, next, threadId);
         return next;
       });
+      setCanvasOpen(true);
+      setCanvasTool('arrange');
+      setSelectedPhotoId(photoWithCanvasLayout.id);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Could not attach that photo.');
     } finally {
@@ -300,6 +334,7 @@ export function StarComposer({
       }
       streamRef.current = null;
     }
+    nightHushController.resumeAfterRecording();
   };
 
   const handleToggleVoice = async () => {
@@ -374,6 +409,7 @@ export function StarComposer({
       };
 
       recorderRef.current = recorder;
+      nightHushController.pauseForRecording();
       recorder.start();
 
       timerRef.current = setInterval(() => {
@@ -383,7 +419,7 @@ export function StarComposer({
       stopRecordingTracks();
       setIsRecording(false);
       setErrorMsg(
-        'Microphone access was denied. You can still write a line or add a photo.',
+        'Microphone access was denied. You can still write a line or open the scrapbook.',
       );
     }
   };
@@ -407,6 +443,42 @@ export function StarComposer({
       return next;
     });
   };
+
+  const handleUpdateSketch = (nextStrokes, nextStickers) => {
+    setAttachments((prev) => {
+      const existing = prev.find((item) => item.type === 'sketch');
+      let next;
+      if (nextStrokes.length === 0 && nextStickers.length === 0) {
+        next = prev.filter((item) => item.type !== 'sketch');
+      } else {
+        const mimeType = 'application/vnd.yoinui.sketch+json';
+        const sketchItem = {
+          id: existing?.id ?? createMediaId(),
+          type: 'sketch',
+          blob: new Blob(
+            [JSON.stringify({ strokes: nextStrokes, stickers: nextStickers })],
+            { type: mimeType },
+          ),
+          mimeType,
+          meta: { strokes: nextStrokes, stickers: nextStickers },
+          createdAt: existing?.createdAt,
+        };
+        next = existing
+          ? prev.map((item) => (item.id === existing.id ? sketchItem : item))
+          : [...prev, sketchItem];
+      }
+      persistDraftNow(text, next, threadId);
+      return next;
+    });
+  };
+
+  const photoAttachments = attachments.filter((item) => item.type === 'photo');
+  const sketchAttachment = attachments.find((item) => item.type === 'sketch') ?? null;
+  const voiceAndOtherAttachments = attachments.filter(
+    (item) => item.type !== 'photo' && item.type !== 'sketch',
+  );
+  const hasScrapbookContent =
+    photoAttachments.length > 0 || Boolean(sketchAttachment);
 
   const isEmpty = !text.trim() && attachments.length === 0;
   const willUnstitch = isEditing && isEmpty;
@@ -434,6 +506,7 @@ export function StarComposer({
     try {
       if (willUnstitch) {
         await clearTodayEntry(today.dateKey);
+        uiSounds.playUnstitch();
         onCleared?.();
         return;
       }
@@ -448,6 +521,7 @@ export function StarComposer({
         threadId,
         themeId: theme.id,
       });
+      uiSounds.playStitchComplete();
       onSaved(saved);
     } catch (err) {
       setErrorMsg(
@@ -470,10 +544,7 @@ export function StarComposer({
     >
       <form className="star-composer" onSubmit={handleSave}>
         <div className="star-composer__topbar">
-          <button type="button" className="star-composer__back" onClick={onClose}>
-            <span>Back</span>
-            <RoughStroke variant="small-underline" seed={starSeed + 2} width={44} height={7} />
-          </button>
+          <BackArrowButton onClick={onClose} label="Back to sky" seed={starSeed + 2} />
           <span className="star-composer__date">{today.displayDate}</span>
         </div>
 
@@ -550,12 +621,29 @@ export function StarComposer({
           />
           <button
             type="button"
-            className="star-composer__media-btn"
+            className={
+              canvasOpen
+                ? 'star-composer__media-btn star-composer__media-btn--active'
+                : 'star-composer__media-btn'
+            }
+            aria-pressed={canvasOpen}
             disabled={isPreparingMedia || isRecording}
-            onClick={() => fileInputRef.current?.click()}
+            onClick={() => {
+              uiSounds.playTap();
+              if (!canvasOpen) {
+                setCanvasTool(photoAttachments.length > 0 ? 'arrange' : 'draw');
+              }
+              setCanvasOpen((open) => !open);
+            }}
           >
-            <PhotoIcon />
-            <span>{isPreparingMedia ? 'Adding photo…' : 'Add a photo'}</span>
+            <SketchIcon />
+            <span>
+              {canvasOpen
+                ? 'Hide scrapbook'
+                : hasScrapbookContent
+                  ? 'Edit scrapbook'
+                  : 'Scrapbook'}
+            </span>
           </button>
 
           <button
@@ -577,16 +665,71 @@ export function StarComposer({
           </button>
         </div>
 
-        {attachments.length > 0 ? (
+        {canvasOpen ? (
+          <div className="star-composer__sketch-panel">
+            <ScrapbookDrawPad
+              photos={photoAttachments}
+              strokes={sketchAttachment?.meta?.strokes ?? []}
+              stickers={sketchAttachment?.meta?.stickers ?? []}
+              onChange={({ strokes, stickers }) =>
+                handleUpdateSketch(strokes, stickers)
+              }
+              onUpdatePhotoLayout={handleUpdateAttachmentLayout}
+              onRemovePhoto={handleRemoveAttachment}
+              onAddPhotoClick={() => fileInputRef.current?.click()}
+              isPreparingPhoto={isPreparingMedia}
+              tool={canvasTool}
+              onToolChange={setCanvasTool}
+              selectedPhotoId={selectedPhotoId}
+              onSelectPhoto={setSelectedPhotoId}
+              palette={{
+                ...theme.colors,
+                extraSwatches: threadPalette,
+              }}
+              aspectRatio="4 / 3"
+              hintText="Arrange photos, doodle right over them, or stamp stickers."
+              ariaLabel="Star scrapbook canvas for photos, sketches, and stickers"
+            />
+            <button
+              type="button"
+              className="star-composer__sketch-done"
+              onClick={() => {
+                uiSounds.playTap();
+                setCanvasOpen(false);
+              }}
+            >
+              Done
+            </button>
+          </div>
+        ) : hasScrapbookContent ? (
+          <div className="star-composer__scrapbook-preview">
+            <ScrapbookCanvasView
+              photos={photoAttachments}
+              sketchItem={sketchAttachment}
+              strokes={sketchAttachment?.meta?.strokes}
+              stickers={sketchAttachment?.meta?.stickers}
+            />
+            <button
+              type="button"
+              className="star-composer__sketch-done"
+              onClick={() => {
+                uiSounds.playTap();
+                setCanvasTool(photoAttachments.length > 0 ? 'arrange' : 'draw');
+                setCanvasOpen(true);
+              }}
+            >
+              Edit scrapbook
+            </button>
+          </div>
+        ) : null}
+
+        {voiceAndOtherAttachments.length > 0 ? (
           <div className="star-composer__attachments">
-            {attachments.map((item) => (
+            {voiceAndOtherAttachments.map((item) => (
               <MediaAttachment
                 key={item.id}
                 item={item}
                 onRemove={handleRemoveAttachment}
-                onUpdateLayout={
-                  item.type === 'photo' ? handleUpdateAttachmentLayout : undefined
-                }
               />
             ))}
           </div>

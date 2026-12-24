@@ -40,6 +40,7 @@ test('serialize -> encrypt -> parse -> decrypt round-trips entries, themes, sett
         threadId: 'gold',
         text: 'Warm tea before bed.',
         mediaIds: ['m-photo', 'm-vid'],
+        stitchedTime: '21:42',
         createdAt: 1500,
         updatedAt: 1600,
       },
@@ -64,6 +65,15 @@ test('serialize -> encrypt -> parse -> decrypt round-trips entries, themes, sett
         blob: new Blob([videoBytes], { type: 'video/mp4' }),
       },
     ],
+    customThemes: [
+      {
+        id: 'custom-night-moss',
+        name: 'Night moss',
+        isCustom: true,
+        colorScheme: 'dark',
+        colors: { cloth: '#101f19', thread: '#ebe7da', threadGold: '#d9b26a' },
+      },
+    ],
   });
 
   const envelope = await encryptKeepsakeArchive(archive, 'starlight-passphrase', {
@@ -81,6 +91,7 @@ test('serialize -> encrypt -> parse -> decrypt round-trips entries, themes, sett
   assert.equal(restored.counts.media, 2);
   assert.equal(restored.counts.months, 1);
   assert.equal(restored.entries[0].text, 'Warm tea before bed.');
+  assert.equal(restored.entries[0].stitchedTime, '21:42');
   assert.equal(restored.months[0].themeId, 'indigo-linen');
   assert.equal(restored.settings[0].value, 'indigo-linen');
 
@@ -89,6 +100,9 @@ test('serialize -> encrypt -> parse -> decrypt round-trips entries, themes, sett
   assert.deepEqual(restoredPhoto, photoBytes);
   assert.deepEqual(restoredVideo, videoBytes);
   assert.equal(restored.media[1].type, 'video');
+  assert.equal(restored.customThemes.length, 1);
+  assert.equal(restored.customThemes[0].id, 'custom-night-moss');
+  assert.equal(restored.customThemes[0].name, 'Night moss');
 });
 
 test('decryptKeepsakeEnvelope rejects wrong passphrase and tampered ciphertext or AAD', async () => {

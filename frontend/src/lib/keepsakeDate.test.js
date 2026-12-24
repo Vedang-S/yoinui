@@ -4,7 +4,9 @@ import {
   canWriteKeepsakeDate,
   compareMonthKeys,
   formatDateKeyParts,
+  formatStitchTime,
   getKeepsakeDate,
+  getLocalTimeString,
   getMonthMetadata,
   msUntilNextRollover,
   shiftMonthKey,
@@ -108,4 +110,23 @@ test('shiftMonthKey and compareMonthKeys handle year rollovers cleanly', () => {
   assert.equal(compareMonthKeys('2025-12', '2026-01'), -1);
   assert.equal(compareMonthKeys('2026-12', '2026-12'), 0);
   assert.equal(compareMonthKeys('2027-01', '2026-12'), 1);
+});
+
+test('getLocalTimeString formats midnight, grace window, and evening as HH:MM', () => {
+  assert.equal(getLocalTimeString(new Date(2026, 11, 24, 0, 5, 0)), '00:05');
+  assert.equal(getLocalTimeString(new Date(2026, 11, 24, 3, 45, 0)), '03:45');
+  assert.equal(getLocalTimeString(new Date(2026, 11, 24, 21, 9, 0)), '21:09');
+});
+
+test('formatStitchTime formats HH:MM strings, falls back to numeric timestamps, and rejects invalid inputs', () => {
+  const fromString = formatStitchTime('21:42');
+  assert.ok(typeof fromString === 'string' && /\d+:\d{2}/.test(fromString));
+
+  const fallbackMs = new Date(2026, 11, 24, 8, 15, 0).getTime();
+  const fromFallback = formatStitchTime(null, fallbackMs);
+  assert.ok(typeof fromFallback === 'string' && /\d+:\d{2}/.test(fromFallback));
+
+  assert.equal(formatStitchTime(null, null), null);
+  assert.equal(formatStitchTime('25:99', undefined), null);
+  assert.equal(formatStitchTime('', undefined), null);
 });

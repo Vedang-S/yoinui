@@ -1,0 +1,171 @@
+.option-carousel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.option-carousel__head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.option-carousel__selected {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--thread-soft);
+}
+
+.option-carousel__selected strong {
+  font-style: normal;
+  font-weight: 500;
+  color: var(--thread);
+}
+
+.option-carousel__rail {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.option-carousel__edge-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform: translateY(-50%);
+}
+
+.option-carousel__edge-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px dashed color-mix(in srgb, var(--thread-soft) 28%, transparent);
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--cloth) 56%, transparent);
+  color: color-mix(in srgb, var(--thread-soft) 72%, transparent);
+  opacity: 0.78;
+  transition:
+    opacity var(--motion-subtle) ease-out,
+    color var(--motion-subtle) ease-out,
+    border-color var(--motion-subtle) ease-out,
+    background-color var(--motion-subtle) ease-out;
+}
+
+.option-carousel__edge-btn:hover .option-carousel__edge-pill,
+.option-carousel__edge-btn:focus-visible .option-carousel__edge-pill {
+  opacity: 1;
+  color: var(--thread);
+  border-color: color-mix(in srgb, var(--thread-gold) 55%, transparent);
+  background-color: color-mix(in srgb, var(--cloth) 82%, transparent);
+}
+
+.option-carousel__edge-btn:focus-visible {
+  outline: none;
+}
+
+.option-carousel__edge-btn:focus-visible .option-carousel__edge-pill {
+  outline: 2px solid var(--thread-gold);
+  outline-offset: 2px;
+}
+
+.option-carousel__edge-btn--left {
+  left: 0;
+}
+
+.option-carousel__edge-btn--right {
+  right: 0;
+}
+
+.option-carousel__track {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 2px 2px 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.option-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+.option-carousel__card {
+  flex: 0 0 118px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 92px;
+  padding: 7px;
+  scroll-snap-align: start;
+  border: 1px dashed color-mix(in srgb, var(--thread-soft) 36%, transparent);
+  border-radius: 10px;
+  background-color: var(--cloth-light);
+  color: var(--thread);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color var(--motion-subtle) ease-out,
+    transform var(--motion-subtle) ease-out;
+}
+
+.option-carousel__card:hover {
+  border-color: color-mix(in srgb, var(--thread-gold) 65%, transparent);
+}
+
+.option-carousel__card--active {
+  border-style: solid;
+  border-color: var(--thread-gold);
+}
+
+.option-carousel__preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--thread-soft) 24%, transparent);
+  background-color: var(--cloth);
+  overflow: hidden;
+}
+
+.option-carousel__label {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  line-height: 1.2;
+  color: var(--thread);
+}
+
+.option-carousel__card--active .option-carousel__label {
+  color: var(--thread-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .option-carousel__edge-pill,
+  .option-carousel__card {
+    transition: none;
+  }
+}

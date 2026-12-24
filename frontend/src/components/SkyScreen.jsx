@@ -1,5 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { getEntryWithMedia, getMonthEntries, loadDraft } from '../db/database.js';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  getEntryWithMedia,
+  getMonthEntries,
+  getSwipeHintDismissed,
+  loadDraft,
+  saveSwipeHintDismissed,
+} from '../db/database.js';
 import {
   getMondayColumnIndex,
   getMonthCalendarLayout,
@@ -13,15 +19,23 @@ import {
   shiftMonthKey,
 } from '../lib/keepsakeDate.js';
 import { getStarSeed } from '../lib/starField.js';
+import { uiSounds } from '../lib/uiSounds.js';
 import { useTheme } from '../themes/useTheme.js';
-import { BackupSheet } from './BackupSheet.jsx';
-import { DayMemoryView } from './DayMemoryView.jsx';
 import { MonthConstellationLayer } from './MonthConstellationLayer.jsx';
 import { RoughPatch } from './RoughPatch.jsx';
 import { RoughStroke } from './RoughStroke.jsx';
-import { StarComposer } from './StarComposer.jsx';
 import { StitchedStar } from './StitchedStar.jsx';
 import './SkyScreen.css';
+
+const StarComposer = lazy(() =>
+  import('./StarComposer.jsx').then((mod) => ({ default: mod.StarComposer })),
+);
+const DayMemoryView = lazy(() =>
+  import('./DayMemoryView.jsx').then((mod) => ({ default: mod.DayMemoryView })),
+);
+const SettingsSheet = lazy(() =>
+  import('./SettingsSheet.jsx').then((mod) => ({ default: mod.SettingsSheet })),
+);
 
 function ChevronLeftIcon() {
   return (
@@ -59,22 +73,21 @@ function ChevronRightIcon() {
   );
 }
 
-function ArchiveIcon() {
+function SettingsIcon() {
   return (
     <svg
-      width="18"
-      height="18"
+      width="20"
+      height="20"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.5"
+      strokeWidth="1.65"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      <rect x="3.5" y="4.5" width="17" height="4" rx="1" />
-      <path d="M5.5 8.5v9.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5" />
-      <path d="M10 12.5h4" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
     </svg>
   );
 }
@@ -92,8 +105,6 @@ function MonthSheet({
   justStitched,
   unstitchingToday,
   onRetry,
-  onTouchStart,
-  onTouchEnd,
   onLoadMemory,
   onOpenComposerForToday,
 }) {
@@ -161,8 +172,6 @@ function MonthSheet({
       <main
         className="sky-screen__canvas"
         aria-label={interactive ? `${sheetData.displayMonth} sky` : undefined}
-        onTouchStart={interactive ? onTouchStart : undefined}
-        onTouchEnd={interactive ? onTouchEnd : undefined}
       >
         <div className="sky-screen__weekdays" aria-hidden="true">
           {WEEKDAY_HEADERS.map((item, idx) => (
@@ -333,6 +342,7 @@ export function SkyScreen({
   const [initialLoadStitching, setInitialLoadStitching] = useState(false);
   const [unstitchingToday, setUnstitchingToday] = useState(null);
   const [showLoadingHint, setShowLoadingHint] = useState(false);
+  const [showSwipeHint, setShowSwipeHint] = useState(false);
   const [hasDevSamples, setHasDevSamples] = useState(false);
   const [devBusy, setDevBusy] = useState(false);
   const [pageTransition, setPageTransition] = useState(null);
@@ -512,9 +522,32 @@ export function SkyScreen({
   const todaySeed = todayEntry?.seed ?? getStarSeed(today.dateKey);
   const monthSeed = getStarSeed(viewedMonthKey);
 
+  useEffect(() => {
+    let cancelled = false;
+    getSwipeHintDismissed()
+      .then((dismissed) => {
+        if (!cancelled && !dismissed) {
+          setShowSwipeHint(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const dismissSwipeHint = useCallback(() => {
+    uiSounds.playTap();
+    setShowSwipeHint(false);
+    saveSwipeHintDismissed().catch(() => {});
+  }, []);
+
   const navigateMonth = useCallback(
     async (targetMonthKey, useReturnToday = false) => {
       if (targetMonthKey === viewedMonthKey || isNavigatingRef.current) return;
+      uiSounds.playPageTurn();
+      setShowSwipeHint(false);
+      saveSwipeHintDismissed().catch(() => {});
       isNavigatingRef.current = true;
 
       try {
@@ -597,6 +630,7 @@ export function SkyScreen({
   );
 
   const loadMemoryForDate = useCallback(async (dateKey) => {
+    uiSounds.playTap();
     const requestId = memoryRequestRef.current + 1;
     memoryRequestRef.current = requestId;
 
@@ -628,6 +662,7 @@ export function SkyScreen({
       loadMemoryForDate(today.dateKey).then(() => {});
       return;
     }
+    uiSounds.playStitchOpen();
     setSelectedDateKey(today.dateKey);
     setSelectedMemory(null);
     setActiveSheet('composer');
@@ -764,42 +799,54 @@ export function SkyScreen({
   return (
     <div className="sky-screen">
       <div className="sky-screen__frame">
-        <nav className="sky-screen__month-nav" aria-label="Month navigation">
+        <div className="sky-screen__top-actions">
           <button
             type="button"
             className="sky-screen__nav-btn"
-            aria-label="Backup, restore and export"
-            title="Backup & export"
-            onClick={() => setActiveSheet('backup')}
+            aria-label="Settings"
+            title="Settings"
+            onClick={() => {
+              uiSounds.playTap();
+              setActiveSheet('settings');
+            }}
           >
-            <ArchiveIcon />
+            <SettingsIcon />
           </button>
-          <button
-            type="button"
-            className="sky-screen__nav-btn"
-            aria-label={`Previous month: ${prevMonthMeta.displayMonth}`}
-            onClick={() => navigateMonth(prevMonthKey)}
-          >
-            <ChevronLeftIcon />
-          </button>
-          <button
-            type="button"
-            className={
-              isCurrentMonth
-                ? 'sky-screen__nav-btn sky-screen__nav-btn--hidden'
-                : 'sky-screen__nav-btn'
-            }
-            disabled={isCurrentMonth}
-            aria-hidden={isCurrentMonth}
-            tabIndex={isCurrentMonth ? -1 : 0}
-            aria-label={`Next month: ${nextMonthMeta.displayMonth}`}
-            onClick={() => navigateMonth(nextMonthKey)}
-          >
-            <ChevronRightIcon />
-          </button>
+        </div>
+
+        <nav className="sky-screen__edge-nav" aria-label="Month navigation">
+          <div className="sky-screen__edge-zone sky-screen__edge-zone--prev">
+            <button
+              type="button"
+              className="sky-screen__edge-btn"
+              aria-label={`Previous month: ${prevMonthMeta.displayMonth}`}
+              title={prevMonthMeta.displayMonth}
+              onClick={() => navigateMonth(prevMonthKey)}
+            >
+              <ChevronLeftIcon />
+            </button>
+          </div>
+
+          {!isCurrentMonth ? (
+            <div className="sky-screen__edge-zone sky-screen__edge-zone--next">
+              <button
+                type="button"
+                className="sky-screen__edge-btn"
+                aria-label={`Next month: ${nextMonthMeta.displayMonth}`}
+                title={nextMonthMeta.displayMonth}
+                onClick={() => navigateMonth(nextMonthKey)}
+              >
+                <ChevronRightIcon />
+              </button>
+            </div>
+          ) : null}
         </nav>
 
-        <div className="sky-screen__stage">
+        <div
+          className="sky-screen__stage"
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+        >
           {pageTransition ? (
             <div
               key={`out-${pageTransition.id}`}
@@ -819,8 +866,6 @@ export function SkyScreen({
                 justStitched={false}
                 unstitchingToday={null}
                 onRetry={retryAll}
-                onTouchStart={handleTouchStart}
-                onTouchEnd={handleTouchEnd}
                 onLoadMemory={loadMemoryForDate}
                 onOpenComposerForToday={handleOpenComposerForToday}
               />
@@ -841,13 +886,37 @@ export function SkyScreen({
               justStitched={justStitched}
               unstitchingToday={unstitchingToday}
               onRetry={retryAll}
-              onTouchStart={handleTouchStart}
-              onTouchEnd={handleTouchEnd}
               onLoadMemory={loadMemoryForDate}
               onOpenComposerForToday={handleOpenComposerForToday}
             />
           </div>
         </div>
+
+        {showSwipeHint ? (
+          <aside className="sky-screen__hint" aria-label="Navigation tip">
+            <p className="sky-screen__hint-text">
+              <span className="sky-screen__hint-touch">
+                Swipe across the sky to drift between months.
+              </span>
+              <span className="sky-screen__hint-pointer">
+                Hover the sky edges or swipe to drift between months.
+              </span>
+            </p>
+            <button
+              type="button"
+              className="sky-screen__hint-dismiss"
+              onClick={dismissSwipeHint}
+            >
+              <span>Got it</span>
+              <RoughStroke
+                variant="small-underline"
+                seed={monthSeed + 37}
+                width={44}
+                height={6}
+              />
+            </button>
+          </aside>
+        ) : null}
 
         {isCurrentMonth && !todayEntry && !unstitchingToday ? (
           <footer className="sky-screen__footer">
@@ -865,6 +934,7 @@ export function SkyScreen({
                   className="sky-screen__stitch-btn"
                   aria-describedby="today-prompt"
                   onClick={() => {
+                    uiSounds.playStitchOpen();
                     setSelectedDateKey(today.dateKey);
                     setSelectedMemory(null);
                     setActiveSheet('composer');
@@ -911,37 +981,46 @@ export function SkyScreen({
         ) : null}
       </div>
 
-      {activeSheet === 'composer' ? (
-        <StarComposer
-          today={today}
-          initialEntry={selectedMemory?.entry ?? todayEntry}
-          initialMedia={selectedMemory?.media ?? []}
-          onSaved={handleStarSaved}
-          onCleared={handleStarCleared}
-          onClose={handleCloseComposer}
-        />
-      ) : null}
+      <Suspense
+        fallback={
+          <div className="sky-screen__sheet-fallback" role="status" aria-live="polite">
+            Unrolling cloth…
+          </div>
+        }
+      >
+        {activeSheet === 'composer' ? (
+          <StarComposer
+            today={today}
+            initialEntry={selectedMemory?.entry ?? todayEntry}
+            initialMedia={selectedMemory?.media ?? []}
+            onSaved={handleStarSaved}
+            onCleared={handleStarCleared}
+            onClose={handleCloseComposer}
+          />
+        ) : null}
 
-      {activeSheet === 'memory' && selectedDateKey ? (
-        <DayMemoryView
-          dateKey={selectedDateKey}
-          entry={selectedMemory?.entry ?? null}
-          media={selectedMemory?.media ?? []}
-          isLoading={memoryLoading}
-          error={memoryError}
-          canEdit={canWriteKeepsakeDate(selectedDateKey)}
-          onEdit={() => setActiveSheet('composer')}
-          onRetry={() => loadMemoryForDate(selectedDateKey)}
-          onClose={() => setActiveSheet(null)}
-        />
-      ) : null}
+        {activeSheet === 'memory' && selectedDateKey ? (
+          <DayMemoryView
+            dateKey={selectedDateKey}
+            entry={selectedMemory?.entry ?? null}
+            media={selectedMemory?.media ?? []}
+            isLoading={memoryLoading}
+            error={memoryError}
+            canEdit={canWriteKeepsakeDate(selectedDateKey)}
+            onEdit={() => setActiveSheet('composer')}
+            onRetry={() => loadMemoryForDate(selectedDateKey)}
+            onClose={() => setActiveSheet(null)}
+          />
+        ) : null}
 
-      {activeSheet === 'backup' ? (
-        <BackupSheet
-          onRestored={handleBackupRestored}
-          onClose={() => setActiveSheet(null)}
-        />
-      ) : null}
+        {activeSheet === 'settings' ? (
+          <SettingsSheet
+            viewedDisplayMonth={monthMeta.displayMonth}
+            onRestored={handleBackupRestored}
+            onClose={() => setActiveSheet(null)}
+          />
+        ) : null}
+      </Suspense>
     </div>
   );
 }

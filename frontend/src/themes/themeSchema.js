@@ -1,3 +1,12 @@
+import {
+  getDefaultMotionForAmbientKind,
+  VALID_MOTION_IDS,
+} from '../lib/skyAnimations.js';
+import {
+  normalizeScrapbookStickers,
+  normalizeScrapbookStrokes,
+} from '../lib/stickers.js';
+
 export const DEFAULT_THEME_ID = 'indigo-linen';
 
 const COLOR_KEYS = [
@@ -204,6 +213,14 @@ export function normalizeTheme(rawTheme, fallbackTheme) {
       bleedOpacity: pickUnitNumber(patchRaw.bleedOpacity, patchFallback.bleedOpacity),
       brushOpacity: pickUnitNumber(patchRaw.brushOpacity, patchFallback.brushOpacity),
       whisperOpacity: pickUnitNumber(patchRaw.whisperOpacity, patchFallback.whisperOpacity),
+      actionFill:
+        typeof patchRaw.actionFill === 'string' && patchRaw.actionFill.trim()
+          ? patchRaw.actionFill.trim()
+          : (patchFallback.actionFill ?? null),
+      actionText:
+        typeof patchRaw.actionText === 'string' && patchRaw.actionText.trim()
+          ? patchRaw.actionText.trim()
+          : (patchFallback.actionText ?? null),
       image:
         patchRaw.image === null || typeof patchRaw.image === 'string'
           ? patchRaw.image
@@ -266,10 +283,21 @@ export function normalizeTheme(rawTheme, fallbackTheme) {
           ? over.shootingStarColorTokens.map((t) => t.trim())
           : (base.shootingStarColorTokens ?? ['thread', 'threadGold', 'threadSoft']);
 
+      const kind = pickNonEmptyString(over.kind, base.kind ?? 'stitched-night-sky');
+      const motion =
+        typeof over.motion === 'string' && VALID_MOTION_IDS.has(over.motion)
+          ? over.motion
+          : over.kind && over.kind !== base.kind
+            ? getDefaultMotionForAmbientKind(kind)
+            : typeof base.motion === 'string' && VALID_MOTION_IDS.has(base.motion)
+              ? base.motion
+              : getDefaultMotionForAmbientKind(kind);
+
       ambient = {
         ...base,
         ...over,
-        kind: pickNonEmptyString(over.kind, base.kind ?? 'stitched-night-sky'),
+        kind,
+        motion,
         constellations:
           typeof over.constellations === 'boolean'
             ? over.constellations
@@ -326,6 +354,10 @@ export function normalizeTheme(rawTheme, fallbackTheme) {
           over.personalThreadOpacity,
           base.personalThreadOpacity ?? 0.22,
         ),
+        personalThreadColorToken: pickNonEmptyString(
+          over.personalThreadColorToken,
+          base.personalThreadColorToken ?? 'threadSoft',
+        ),
         parallaxDepth:
           typeof over.parallaxDepth === 'number' &&
           Number.isFinite(over.parallaxDepth) &&
@@ -336,6 +368,12 @@ export function normalizeTheme(rawTheme, fallbackTheme) {
         accentColorToken: pickNonEmptyString(
           over.accentColorToken,
           base.accentColorToken ?? 'threadGold',
+        ),
+        customStrokes: normalizeScrapbookStrokes(
+          over.customStrokes ?? base.customStrokes,
+        ),
+        customStickers: normalizeScrapbookStickers(
+          over.customStickers ?? base.customStickers,
         ),
       };
     }
@@ -366,6 +404,16 @@ export function normalizeTheme(rawTheme, fallbackTheme) {
       rawTheme.colorScheme === 'light' || rawTheme.colorScheme === 'dark'
         ? rawTheme.colorScheme
         : fallbackTheme.colorScheme,
+    isCustom: Boolean(rawTheme.isCustom),
+    ...(rawTheme.customMeta && typeof rawTheme.customMeta === 'object'
+      ? { customMeta: { ...rawTheme.customMeta } }
+      : {}),
+    ...(typeof rawTheme.createdAt === 'number'
+      ? { createdAt: rawTheme.createdAt }
+      : {}),
+    ...(typeof rawTheme.updatedAt === 'number'
+      ? { updatedAt: rawTheme.updatedAt }
+      : {}),
     colors,
     typography,
     background,
@@ -404,6 +452,10 @@ export function applyThemeToDocument(theme) {
   root.style.setProperty('--tilt-action', `${craft.actionTiltDeg}deg`);
   root.style.setProperty('--tilt-note', `${craft.noteTiltDeg}deg`);
   root.style.setProperty('--tilt-star-note', `${craft.starNoteTiltDeg}deg`);
+  root.style.setProperty(
+    '--patch-action-text',
+    craft.patch?.actionText ?? colors.threadGold,
+  );
 
   root.style.setProperty('--motion-subtle', `${animation.subtleTransitionMs}ms`);
   root.style.setProperty('--motion-stitch', `${animation.stitchDurationMs}ms`);
