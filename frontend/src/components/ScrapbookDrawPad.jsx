@@ -145,9 +145,9 @@ function UndoIcon() {
   );
 }
 
-function TrashIcon() {
+function TrashIcon({ size = 18 }) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M3 6h18" />
       <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
       <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
@@ -1871,31 +1871,39 @@ export function ScrapbookDrawPad({
 
         <div className="scrapbook-pad__footer-actions">
           {tool === 'arrange' && selectedPhoto && onRemovePhoto ? (
-            <button
-              type="button"
-              className="scrapbook-pad__icon-btn scrapbook-pad__icon-btn--quiet"
-              aria-label={
-                selectedPhoto.type === 'video' ? 'Remove selected video' : 'Remove selected photo'
-              }
-              title={selectedPhoto.type === 'video' ? 'Remove video' : 'Remove photo'}
-              onClick={() => {
-                uiSounds.playTap();
-                onRemovePhoto(selectedPhoto.id);
-                setSelectedPhotoId(null);
-              }}
-            >
-              <TrashIcon />
-            </button>
+            <>
+              <button
+                type="button"
+                className="scrapbook-pad__remove-btn"
+                aria-label={
+                  selectedPhoto.type === 'video' ? 'Remove selected video' : 'Remove selected photo'
+                }
+                title={selectedPhoto.type === 'video' ? 'Remove video' : 'Remove photo'}
+                onClick={() => {
+                  uiSounds.playTap();
+                  onRemovePhoto(selectedPhoto.id);
+                  setSelectedPhotoId(null);
+                }}
+              >
+                <TrashIcon size={15} />
+                <span>{selectedPhoto.type === 'video' ? 'Remove video' : 'Remove photo'}</span>
+              </button>
+              <span className="scrapbook-pad__footer-divider" aria-hidden="true" />
+            </>
           ) : selectedSticker && canDragStickers ? (
-            <button
-              type="button"
-              className="scrapbook-pad__icon-btn scrapbook-pad__icon-btn--quiet"
-              aria-label="Remove selected sticker"
-              title="Remove sticker"
-              onClick={handleRemoveSelectedSticker}
-            >
-              <TrashIcon />
-            </button>
+            <>
+              <button
+                type="button"
+                className="scrapbook-pad__remove-btn"
+                aria-label="Remove selected sticker"
+                title="Remove sticker"
+                onClick={handleRemoveSelectedSticker}
+              >
+                <TrashIcon size={15} />
+                <span>Remove sticker</span>
+              </button>
+              <span className="scrapbook-pad__footer-divider" aria-hidden="true" />
+            </>
           ) : null}
 
           <button
@@ -1911,13 +1919,13 @@ export function ScrapbookDrawPad({
 
           <button
             type="button"
-            className="scrapbook-pad__icon-btn scrapbook-pad__icon-btn--quiet"
+            className="scrapbook-pad__text-btn"
             disabled={isDrawingEmpty}
-            aria-label={hasPhotoSupport ? 'Clear drawings' : 'Clear'}
-            title={hasPhotoSupport ? 'Clear drawings' : 'Clear'}
+            aria-label={hasPhotoSupport ? 'Clear all drawings and stickers' : 'Clear canvas'}
+            title={hasPhotoSupport ? 'Clear all drawings and stickers' : 'Clear canvas'}
             onClick={handleClear}
           >
-            <TrashIcon />
+            Clear canvas
           </button>
         </div>
       </div>

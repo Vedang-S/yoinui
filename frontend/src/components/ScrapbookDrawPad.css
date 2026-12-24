@@ -452,6 +452,7 @@
 
 .scrapbook-pad__footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -466,14 +467,92 @@
 .scrapbook-pad__footer-actions {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  margin-left: auto;
+  gap: 4px;
   flex-shrink: 0;
+}
+
+.scrapbook-pad__remove-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px dashed color-mix(in srgb, var(--thread-gold) 55%, transparent);
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--cloth-light) 82%, var(--cloth));
+  color: var(--thread-gold);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color var(--motion-subtle) ease-out,
+    border-color var(--motion-subtle) ease-out,
+    background-color var(--motion-subtle) ease-out,
+    transform var(--motion-subtle) ease-out;
+}
+
+.scrapbook-pad__remove-btn:hover {
+  border-style: solid;
+  border-color: var(--thread-gold);
+  color: var(--thread);
+}
+
+.scrapbook-pad__remove-btn:active {
+  transform: scale(0.96);
+}
+
+.scrapbook-pad__footer-divider {
+  width: 1px;
+  height: 18px;
+  margin: 0 2px;
+  background-color: color-mix(in srgb, var(--thread-soft) 35%, transparent);
+  flex-shrink: 0;
+}
+
+.scrapbook-pad__text-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--thread-soft);
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color var(--motion-subtle) ease-out,
+    transform var(--motion-subtle) ease-out;
+}
+
+.scrapbook-pad__text-btn:hover:not(:disabled) {
+  color: var(--thread);
+}
+
+.scrapbook-pad__text-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.scrapbook-pad__text-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scrapbook-pad__icon-btn,
   .scrapbook-pad__swatch,
-  .scrapbook-pad__sticker-btn {
+  .scrapbook-pad__sticker-btn,
+  .scrapbook-pad__remove-btn,
+  .scrapbook-pad__text-btn {
     transition: none;
   }
 
