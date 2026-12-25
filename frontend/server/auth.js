@@ -58,8 +58,16 @@ export async function authenticateRequest(
   const deviceRow = rows[0] ?? null;
 
   if (deviceRow) {
+    let storedPublicKey = deviceRow.public_key_jwk;
+    if (typeof storedPublicKey === 'string') {
+      try {
+        storedPublicKey = JSON.parse(storedPublicKey);
+      } catch {
+        storedPublicKey = null;
+      }
+    }
     const valid = await verifySignedRequest({
-      publicKeyJwk: deviceRow.public_key_jwk,
+      publicKeyJwk: storedPublicKey,
       method,
       pathname: url.pathname,
       timestamp,
@@ -74,7 +82,7 @@ export async function authenticateRequest(
       deviceId,
       deviceRow,
       body,
-      publicKeyJwk: deviceRow.public_key_jwk,
+      publicKeyJwk: storedPublicKey,
       url,
     };
   }

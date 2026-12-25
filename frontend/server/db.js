@@ -6,14 +6,64 @@ let cachedSql = null;
 let cachedConnUrl = null;
 let schemaPromise = null;
 
-function resolveConnectionString() {
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
-  return typeof url === 'string' ? url.trim() : '';
+const KNOWN_DB_ENV_KEYS = [
+  'DATABASE_URL',
+  'POSTGRES_URL',
+  'NEON_DATABASE_URL',
+  'POSTGRES_PRISMA_URL',
+  'DATABASE_URL_UNPOOLED',
+  'POSTGRES_URL_NON_POOLING',
+];
+
+function cleanConnectionString(raw) {
+  if (typeof raw !== 'string') return '';
+  let value = raw.trim();
+  if (!value) return '';
+
+  if (
+    (value.startsWith('"') && value.endsWith('"')) ||
+    (value.startsWith("'") && value.endsWith("'"))
+  ) {
+    value = value.slice(1, -1).trim();
+  }
+
+  const psqlMatch = value.match(/^psql\s+['"]?(postgres(?:ql)?:\/\/\S+?)['"]?$/i);
+  if (psqlMatch) {
+    return psqlMatch[1];
+  }
+
+  return value;
 }
 
-function createHttpError(status, message) {
+/**
+ * Resolves a Neon Postgres connection string from standard or prefixed Vercel
+ * integration environment variables, trimming accidental quotes or `psql` prefix.
+ *
+ * @param {Record<string, string | undefined>} [env]
+ * @returns {string}
+ */
+export function resolveConnectionString(env = process.env) {
+  if (!env || typeof env !== 'object') return '';
+
+  for (const key of KNOWN_DB_ENV_KEYS) {
+    const cleaned = cleanConnectionString(env[key]);
+    if (cleaned) return cleaned;
+  }
+
+  for (const [key, value] of Object.entries(env)) {
+    if (key.endsWith('_DATABASE_URL') || key.endsWith('_POSTGRES_URL')) {
+      const cleaned = cleanConnectionString(value);
+      if (cleaned) return cleaned;
+    }
+  }
+
+  return '';
+}
+
+function createHttpError(status, message, { expose = status < 500 } = {}) {
   const error = new Error(message);
   error.status = status;
+  error.expose = expose;
   return error;
 }
 
@@ -74,7 +124,15 @@ export async function getSql() {
   if (!connUrl) {
     throw createHttpError(
       503,
-      'Friend sharing database is not configured yet (set DATABASE_URL on Vercel).',
+      'Database is not connected yet. Add Neon Postgres (DATABASE_URL) in Vercel Environment Variables and redeploy.',
+      { expose: true },
+    );
+  }
+  if (!/^postgres(?:ql)?:\/\//i.test(connUrl)) {
+    throw createHttpError(
+      503,
+      'DATABASE_URL on Vercel must start with postgres:// or postgresql://.',
+      { expose: true },
     );
   }
   if (!cachedSql || cachedConnUrl !== connUrl) {
@@ -82,7 +140,16 @@ export async function getSql() {
     cachedConnUrl = connUrl;
     schemaPromise = null;
   }
-  await ensureSchema(cachedSql);
+  try {
+    await ensureSchema(cachedSql);
+  } catch (err) {
+    console.error('[yoinui-api:db]', err);
+    throw createHttpError(
+      503,
+      'Could not connect to Neon Postgres. Check DATABASE_URL in Vercel Environment Variables and redeploy.',
+      { expose: true },
+    );
+  }
   return cachedSql;
 }
 
@@ -107,8 +174,11 @@ export function errorResponse(err, fallbackMessage = 'Request failed.') {
     Number.isInteger(err?.status) && err.status >= 400 && err.status < 600
       ? err.status
       : 500;
+  if (status >= 500) {
+    console.error('[yoinui-api]', err);
+  }
   const message =
-    status < 500 && err instanceof Error && err.message
+    (err?.expose === true || status < 500) && err instanceof Error && err.message
       ? err.message
       : fallbackMessage;
   return jsonResponse({ error: message }, status);
