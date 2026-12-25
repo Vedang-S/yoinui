@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import rough from 'roughjs';
+import { useBlobUrl } from '../hooks/useBlobUrl.js';
 import { ensureVisibleInkColor } from '../lib/colorContrast.js';
 import { getPhotoRotationDeg, normalizePhotoLayout } from '../lib/mediaLayout.js';
 import { formatDuration } from '../lib/mediaUtils.js';
@@ -11,71 +12,8 @@ import {
   resolveScrapbookColor,
 } from '../lib/stickers.js';
 import { useTheme } from '../themes/useTheme.js';
+import { CornerTack } from './StitchIcons.jsx';
 import './ScrapbookCanvasView.css';
-
-function useBlobUrl(blob) {
-  const [urlState, setUrlState] = useState({ blob: null, url: '' });
-
-  useEffect(() => {
-    if (!blob) return undefined;
-    let cancelled = false;
-    const objectUrl = URL.createObjectURL(blob);
-    queueMicrotask(() => {
-      if (!cancelled) {
-        setUrlState({ blob, url: objectUrl });
-      }
-    });
-    return () => {
-      cancelled = true;
-      URL.revokeObjectURL(objectUrl);
-    };
-  }, [blob]);
-
-  return blob && urlState.blob === blob ? urlState.url : '';
-}
-
-function CornerTack({ seed, color, className }) {
-  const paths = useMemo(() => {
-    const generator = rough.generator();
-    const a = generator.line(3, 15, 16, 3, {
-      seed,
-      roughness: 1.4,
-      stroke: color,
-      strokeWidth: 1.5,
-      disableMultiStroke: true,
-    });
-    const b = generator.line(6, 4, 15, 13, {
-      seed: seed + 7,
-      roughness: 1.4,
-      stroke: color,
-      strokeWidth: 1.35,
-      disableMultiStroke: true,
-    });
-    return [...generator.toPaths(a), ...generator.toPaths(b)];
-  }, [color, seed]);
-
-  return (
-    <svg
-      className={className}
-      width="18"
-      height="18"
-      viewBox="0 0 20 20"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {paths.map((info, i) => (
-        <path
-          key={i}
-          d={info.d}
-          fill="none"
-          stroke={info.stroke || color}
-          strokeWidth={info.strokeWidth || 1.4}
-          strokeLinecap="round"
-        />
-      ))}
-    </svg>
-  );
-}
 
 function PlayMiniIcon() {
   return (

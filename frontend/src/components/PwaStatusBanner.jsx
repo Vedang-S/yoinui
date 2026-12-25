@@ -1,52 +1,18 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import {
   getInstallHintDismissed,
   saveInstallHintDismissed,
 } from '../db/database.js';
-import {
-  getPwaInstallSnapshot,
-  promptPwaInstall,
-  subscribePwaInstall,
-} from '../lib/pwaInstall.js';
+import { useOnlineStatus, usePwaInstallState } from '../hooks/useOnlineStatus.js';
+import { promptPwaInstall } from '../lib/pwaInstall.js';
 import { getBannerNotice } from '../lib/pwaStatus.js';
 import { uiSounds } from '../lib/uiSounds.js';
 import './PwaStatusBanner.css';
 
-const SERVER_INSTALL_SNAPSHOT = {
-  canPromptInstall: false,
-  isStandalone: false,
-  isIos: false,
-};
-
-function subscribeOnlineStatus(callback) {
-  window.addEventListener('online', callback);
-  window.addEventListener('offline', callback);
-  return () => {
-    window.removeEventListener('online', callback);
-    window.removeEventListener('offline', callback);
-  };
-}
-
-function getOnlineSnapshot() {
-  return typeof navigator !== 'undefined' ? navigator.onLine : true;
-}
-
-function getServerOnlineSnapshot() {
-  return true;
-}
-
 export function PwaStatusBanner() {
-  const isOnline = useSyncExternalStore(
-    subscribeOnlineStatus,
-    getOnlineSnapshot,
-    getServerOnlineSnapshot,
-  );
-  const installState = useSyncExternalStore(
-    subscribePwaInstall,
-    getPwaInstallSnapshot,
-    () => SERVER_INSTALL_SNAPSHOT,
-  );
+  const isOnline = useOnlineStatus();
+  const installState = usePwaInstallState();
   const isOffline = !isOnline;
   const [dismissedOfflineBanner, setDismissedOfflineBanner] = useState(false);
   const [installHintDismissed, setInstallHintDismissed] = useState(true);

@@ -18,6 +18,7 @@ import { resolveThreadColor } from '../themes/themeSchema.js';
 import { useTheme } from '../themes/useTheme.js';
 import { BackArrowButton } from './BackArrowButton.jsx';
 import { RoughStroke } from './RoughStroke.jsx';
+import { CornerCrossStitch } from './StitchIcons.jsx';
 import { StitchedStar } from './StitchedStar.jsx';
 import { UnrollSheet } from './UnrollSheet.jsx';
 import { YearRevealModal } from './YearRevealModal.jsx';
@@ -27,25 +28,6 @@ const DRAWER_TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'find', label: 'Find a memory' },
 ];
-
-function CornerCrossStitch({ className }) {
-  return (
-    <svg
-      className={className}
-      width="14"
-      height="14"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M4 16 16 4" />
-      <path d="M5 5 15 15" />
-    </svg>
-  );
-}
 
 function DashedStarIcon() {
   return (
@@ -463,8 +445,8 @@ export function KeepsakeDrawer({
                 className="keepsake-drawer__jar-card"
                 onClick={handleRandomJar}
               >
-                <CornerCrossStitch className="keepsake-drawer__jar-tack keepsake-drawer__jar-tack--tl" />
-                <CornerCrossStitch className="keepsake-drawer__jar-tack keepsake-drawer__jar-tack--br" />
+                <CornerCrossStitch size={14} className="keepsake-drawer__jar-tack keepsake-drawer__jar-tack--tl" />
+                <CornerCrossStitch size={14} className="keepsake-drawer__jar-tack keepsake-drawer__jar-tack--br" />
                 <span className="keepsake-drawer__jar-art-wrap">
                   <StarJarArt />
                 </span>

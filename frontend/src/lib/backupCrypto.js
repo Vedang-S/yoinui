@@ -122,7 +122,7 @@ export async function serializeKeepsakeArchive({
  * Validates a decrypted archive payload and restores each media attachment's
  * binary Blob so it can be previewed or restored cleanly into IndexedDB.
  */
-export function deserializeKeepsakeArchive(rawPayload) {
+function deserializeKeepsakeArchive(rawPayload) {
   if (!rawPayload || typeof rawPayload !== 'object') {
     throw new Error('This backup payload is unreadable or corrupted.');
   }

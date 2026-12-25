@@ -131,12 +131,6 @@ export function pickRandomTagAlign(rng = Math.random) {
   return TAG_ALIGNMENTS[idx];
 }
 
-export function getNextTagAlign(current) {
-  const idx = TAG_ALIGNMENTS.indexOf(current);
-  if (idx === -1) return TAG_ALIGNMENTS[0];
-  return TAG_ALIGNMENTS[(idx + 1) % TAG_ALIGNMENTS.length];
-}
-
 export function resolveWaxSealCorner(tagAlign) {
   if (tagAlign === 'right') return 'bottom-left';
   if (tagAlign === 'left') return 'bottom-right';

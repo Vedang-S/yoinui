@@ -315,18 +315,6 @@ export async function saveLastBackupAt(timestamp = Date.now()) {
 }
 
 /**
- * Reads the timestamp (ms) of the last completed encrypted backup, or null.
- *
- * @returns {Promise<number | null>}
- */
-export async function getLastBackupAt() {
-  const record = await db.settings.get('lastBackupAt');
-  return typeof record?.value === 'number' && Number.isFinite(record.value)
-    ? record.value
-    : null;
-}
-
-/**
  * Reads the single star currently marked "kept close" for a given month, or null.
  *
  * @param {string} monthKey
@@ -715,14 +703,6 @@ export async function loadDraft(dateKey) {
     threadId: idbDraft?.threadId ?? null,
     updatedAt: Math.max(idbDraft?.updatedAt ?? 0, syncText?.updatedAt ?? 0),
   };
-}
-
-/**
- * Clears both IndexedDB and synchronous localStorage drafts for `dateKey`.
- */
-export async function clearDraft(dateKey) {
-  clearTextDraftSync(dateKey);
-  await db.drafts.delete(dateKey);
 }
 
 /**

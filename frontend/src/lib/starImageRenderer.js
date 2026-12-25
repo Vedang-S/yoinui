@@ -7,7 +7,11 @@ import {
 import { formatDateKeyParts, formatStitchTime } from './keepsakeDate.js';
 import { getPhotoRotationDeg, normalizePhotoLayout } from './mediaLayout.js';
 import { formatDuration } from './mediaUtils.js';
-import { getStarSeed } from './starField.js';
+import {
+  buildStarVertices,
+  getStarSeed,
+  seededNoise,
+} from './starField.js';
 import {
   CARD_WIDTH,
   computeStarCardLayout,
@@ -23,11 +27,6 @@ import {
   resolveScrapbookColor,
 } from './stickers.js';
 import { resolveThreadColor } from '../themes/themeSchema.js';
-
-function seededNoise(seed, index) {
-  const value = Math.sin(seed * 91.3458 + index * 47.153) * 43758.5453;
-  return (value - Math.floor(value)) * 2 - 1;
-}
 
 function withTimeout(promise, ms) {
   return Promise.race([
@@ -97,24 +96,6 @@ function captureVideoFirstFrame(objectUrl) {
 
     video.src = objectUrl;
   });
-}
-
-function buildStarVertices(pointsCount, innerRatio, jitter, seed, outerRadius, cx = 0, cy = 0) {
-  const innerRadius = outerRadius * innerRatio;
-  const tilt = (((seed % 240) / 240) - 0.5) * 0.44;
-  const startAngle = -Math.PI / 2 + tilt;
-  const step = Math.PI / pointsCount;
-  const vertices = [];
-
-  for (let i = 0; i < pointsCount * 2; i += 1) {
-    const baseRadius = i % 2 === 0 ? outerRadius : innerRadius;
-    const radiusScale = 1 + seededNoise(seed, i * 2) * jitter;
-    const angleShift = seededNoise(seed, i * 2 + 1) * (jitter * 0.45);
-    const radius = baseRadius * radiusScale;
-    const angle = startAngle + i * step + angleShift;
-    vertices.push([cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius]);
-  }
-  return vertices;
 }
 
 function drawRoundedRectPath(ctx, x, y, width, height, radius) {

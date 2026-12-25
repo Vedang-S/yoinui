@@ -1,3 +1,5 @@
+import { base64UrlToBytes, bytesToBase64Url } from './base64Url.js';
+
 export const SIGNATURE_MAX_SKEW_MS = 5 * 60 * 1000;
 export const FRIEND_CODE_RE = /^SKY-[A-Z0-9]{4}$/;
 
@@ -9,33 +11,6 @@ function bytesToHex(bytes) {
     hex += bytes[i].toString(16).padStart(2, '0');
   }
   return hex;
-}
-
-function bytesToBase64Url(bytes) {
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary)
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/g, '');
-}
-
-function base64UrlToBytes(input) {
-  if (typeof input !== 'string' || !/^[A-Za-z0-9\-_]+$/.test(input)) {
-    throw new Error('Invalid base64url signature.');
-  }
-  const padded = input
-    .replace(/-/g, '+')
-    .replace(/_/g, '/')
-    .padEnd(Math.ceil(input.length / 4) * 4, '=');
-  const binary = atob(padded);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes;
 }
 
 function getSubtleCrypto() {

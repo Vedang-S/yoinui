@@ -1,45 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { uiSounds } from '../lib/uiSounds.js';
 import { RoughStroke } from './RoughStroke.jsx';
+import { CloseIcon, CornerCrossStitch } from './StitchIcons.jsx';
 import './WalkthroughModal.css';
-
-function CloseIcon() {
-  return (
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M18 6 6 18" />
-      <path d="m6 6 12 12" />
-    </svg>
-  );
-}
-
-function CornerCrossStitch({ className }) {
-  return (
-    <svg
-      className={className}
-      width="18"
-      height="18"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M4 16 16 4" />
-      <path d="M5 5 15 15" />
-    </svg>
-  );
-}
 
 function SlideStarIcon() {
   return (
@@ -383,8 +346,8 @@ export function WalkthroughModal({ onClose }) {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        <CornerCrossStitch className="walkthrough-modal__tack walkthrough-modal__tack--tl" />
-        <CornerCrossStitch className="walkthrough-modal__tack walkthrough-modal__tack--br" />
+        <CornerCrossStitch size={18} className="walkthrough-modal__tack walkthrough-modal__tack--tl" />
+        <CornerCrossStitch size={18} className="walkthrough-modal__tack walkthrough-modal__tack--br" />
 
         <div className="walkthrough-modal__specks" aria-hidden="true">
           <span className="walkthrough-modal__speck walkthrough-modal__speck--1" />

@@ -1,7 +1,6 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import {
   exportAllKeepsakeData,
-  getKeepsakeSummary,
   restoreKeepsakeData,
   saveLastBackupAt,
 } from '../db/database.js';
@@ -15,23 +14,13 @@ import {
 } from '../lib/backupCrypto.js';
 import {
   buildBackupFilename,
-  formatCountsSentence,
   formatKeepsakeMarkdown,
   formatKeepsakePlainJson,
   triggerFileDownload,
 } from '../lib/exportFormats.js';
 import { uiSounds } from '../lib/uiSounds.js';
-import { BackArrowButton } from './BackArrowButton.jsx';
 import { RoughPatch } from './RoughPatch.jsx';
-import { RoughStroke } from './RoughStroke.jsx';
-import { UnrollSheet } from './UnrollSheet.jsx';
 import './BackupSheet.css';
-
-const TABS = [
-  { id: 'backup', label: 'Backup' },
-  { id: 'restore', label: 'Restore' },
-  { id: 'export', label: 'Export' },
-];
 
 function formatBackupDate(isoString) {
   if (!isoString) return 'Unknown date';
@@ -578,126 +567,5 @@ export function BackupPanels({
           </section>
       ) : null}
     </>
-  );
-}
-
-export function BackupSheet({ onRestored, onClose }) {
-  const uid = useId();
-  const [activeTab, setActiveTab] = useState('backup');
-  const [summary, setSummary] = useState(null);
-  const [summaryLoading, setSummaryLoading] = useState(true);
-  const [summaryError, setSummaryError] = useState(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadSummary() {
-      try {
-        const result = await getKeepsakeSummary();
-        if (!cancelled) {
-          setSummary(result);
-          setSummaryError(null);
-        }
-      } catch (err) {
-        if (!cancelled) {
-          setSummaryError(
-            err instanceof Error ? err.message : 'Unable to read local sky counts.',
-          );
-        }
-      } finally {
-        if (!cancelled) {
-          setSummaryLoading(false);
-        }
-      }
-    }
-
-    loadSummary();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  const refreshSummary = async () => {
-    try {
-      const next = await getKeepsakeSummary();
-      setSummary(next);
-      setSummaryError(null);
-    } catch {
-      // Keep prior summary state if refresh fails
-    }
-  };
-
-  const handleTabKeyDown = (event, index) => {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-    event.preventDefault();
-    const delta = event.key === 'ArrowRight' ? 1 : -1;
-    const nextIdx = (index + delta + TABS.length) % TABS.length;
-    const nextId = TABS[nextIdx].id;
-    setActiveTab(nextId);
-    document.getElementById(`${uid}-tab-${nextId}`)?.focus();
-  };
-
-  return (
-    <UnrollSheet ariaLabel="Backup, restore and export" onClose={onClose}>
-      <div className="backup-sheet">
-        <div className="backup-sheet__topbar">
-          <BackArrowButton onClick={onClose} label="Back to sky" seed={43} />
-        </div>
-
-        <header className="backup-sheet__header">
-          <h2 className="backup-sheet__title">Keep your sky safe</h2>
-          <RoughStroke variant="underline" seed={71} width={196} height={13} />
-          <p className="backup-sheet__subtitle" role="status">
-            {summaryLoading
-              ? 'Counting stitched stars…'
-              : summaryError
-                ? summaryError
-                : formatCountsSentence(summary ?? { entryCount: 0, mediaCount: 0 })}
-          </p>
-        </header>
-
-        <div className="backup-sheet__tabs" role="tablist" aria-label="Backup actions">
-          {TABS.map((tab, index) => {
-            const selected = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                id={`${uid}-tab-${tab.id}`}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                aria-controls={`${uid}-panel-${tab.id}`}
-                tabIndex={selected ? 0 : -1}
-                className={
-                  selected
-                    ? 'backup-sheet__tab backup-sheet__tab--active'
-                    : 'backup-sheet__tab'
-                }
-                onClick={() => setActiveTab(tab.id)}
-                onKeyDown={(event) => handleTabKeyDown(event, index)}
-              >
-                <span>{tab.label}</span>
-                {selected ? (
-                  <RoughStroke
-                    variant="small-underline"
-                    seed={101 + index * 7}
-                    width={52}
-                    height={7}
-                  />
-                ) : null}
-              </button>
-            );
-          })}
-        </div>
-
-        <BackupPanels
-          activeTab={activeTab}
-          onRestored={onRestored}
-          summary={summary}
-          onRefreshSummary={refreshSummary}
-          panelIdPrefix={uid}
-        />
-      </div>
-    </UnrollSheet>
   );
 }

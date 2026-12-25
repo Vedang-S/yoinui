@@ -67,19 +67,3 @@ export function listThemes(customThemes) {
 
   return Array.from(all.values());
 }
-
-/**
- * Checks whether a theme ID is registered.
- *
- * @param {string} themeId
- * @param {Map<string, object> | Record<string, object>} [customThemes]
- */
-export function hasTheme(themeId, customThemes) {
-  if (!themeId) return false;
-  if (builtInThemes.has(themeId)) return true;
-  if (customThemes instanceof Map) return customThemes.has(themeId);
-  if (customThemes && typeof customThemes === 'object') {
-    return Boolean(customThemes[themeId]);
-  }
-  return false;
-}

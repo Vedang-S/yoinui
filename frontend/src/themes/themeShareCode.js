@@ -1,3 +1,4 @@
+import { base64UrlToBytes, bytesToBase64Url } from '../lib/base64Url.js';
 import { parseHexRgb, rgbToHex } from '../lib/colorContrast.js';
 import { VALID_MOTION_IDS } from '../lib/skyAnimations.js';
 import { BUILTIN_DECORATION_OPTIONS } from '../lib/skyDecorations.js';
@@ -16,50 +17,10 @@ const VALID_DECORATION_IDS = new Set(
   BUILTIN_DECORATION_OPTIONS.map((option) => option.id),
 );
 const STRICT_HEX_RE = /^#[0-9a-f]{6}$/i;
-const CHUNK_SIZE = 0x8000;
 
 function roundTo(value, decimals) {
   const factor = 10 ** decimals;
   return Math.round(value * factor) / factor;
-}
-
-function bytesToBase64Url(bytes) {
-  const chunks = [];
-  for (let i = 0; i < bytes.length; i += CHUNK_SIZE) {
-    const slice = bytes.subarray(i, i + CHUNK_SIZE);
-    let binary = '';
-    for (let j = 0; j < slice.length; j += 1) {
-      binary += String.fromCharCode(slice[j]);
-    }
-    chunks.push(binary);
-  }
-  return btoa(chunks.join(''))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/g, '');
-}
-
-function base64UrlToBytes(base64Url) {
-  if (!/^[A-Za-z0-9\-_]+$/.test(base64Url)) {
-    throw new Error('That cloth code contains unexpected characters.');
-  }
-  const padded = base64Url
-    .replace(/-/g, '+')
-    .replace(/_/g, '/')
-    .padEnd(Math.ceil(base64Url.length / 4) * 4, '=');
-
-  let binary;
-  try {
-    binary = atob(padded);
-  } catch {
-    throw new Error('That cloth code could not be decoded.');
-  }
-
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes;
 }
 
 async function runStreamTransform(bytes, StreamCtor) {
@@ -258,7 +219,10 @@ export async function decodeThemeShareCode(rawCode) {
     throw new Error('That cloth code appears incomplete or malformed.');
   }
 
-  const rawPayloadBytes = base64UrlToBytes(encodedBody);
+  const rawPayloadBytes = base64UrlToBytes(
+    encodedBody,
+    'That cloth code contains unexpected characters.',
+  );
   let jsonBytes = rawPayloadBytes;
 
   if (mode === 'z') {

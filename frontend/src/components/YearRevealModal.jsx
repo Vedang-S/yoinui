@@ -6,36 +6,9 @@ import {
 } from '../lib/keepsakeDrawer.js';
 import { uiSounds } from '../lib/uiSounds.js';
 import { RoughStroke } from './RoughStroke.jsx';
+import { CloseIcon, CornerCrossStitch } from './StitchIcons.jsx';
 import { StitchedStar } from './StitchedStar.jsx';
 import './YearRevealModal.css';
-
-function CloseIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M18 6 6 18" />
-      <path d="m6 6 12 12" />
-    </svg>
-  );
-}
-
-function CornerCrossStitch({ className }) {
-  return (
-    <svg
-      className={className}
-      width="16"
-      height="16"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M4 16 16 4" />
-      <path d="M5 5 15 15" />
-    </svg>
-  );
-}
 
 function GarlandArc() {
   return (

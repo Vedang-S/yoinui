@@ -2,13 +2,7 @@ import {
   isValidP256PublicJwk,
   verifySignedRequest,
 } from '../src/lib/friendCrypto.js';
-import { getSql } from './db.js';
-
-function createHttpError(status, message) {
-  const error = new Error(message);
-  error.status = status;
-  return error;
-}
+import { createHttpError, getSql } from './db.js';
 
 /**
  * Authenticates an incoming Vercel Web Request signed by the device's ECDSA

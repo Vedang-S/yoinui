@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useState } from 'react';
 import {
   getFriendsDisplaySettings,
   getKeepsakeSummary,
@@ -6,6 +6,7 @@ import {
   saveFriendsDisplaySettings,
   saveSoundSettings,
 } from '../db/database.js';
+import { useOnlineStatus, usePwaInstallState } from '../hooks/useOnlineStatus.js';
 import { formatCountsSentence } from '../lib/exportFormats.js';
 import {
   AMBIENCE_PRESETS,
@@ -15,11 +16,7 @@ import {
   isWebAudioAvailable,
   nightHushController,
 } from '../lib/nightHushAudio.js';
-import {
-  getPwaInstallSnapshot,
-  promptPwaInstall,
-  subscribePwaInstall,
-} from '../lib/pwaInstall.js';
+import { promptPwaInstall } from '../lib/pwaInstall.js';
 import { getInstallGuidance } from '../lib/pwaStatus.js';
 import { uiSounds } from '../lib/uiSounds.js';
 import { BackArrowButton } from './BackArrowButton.jsx';
@@ -38,29 +35,6 @@ const SETTINGS_TABS = [
   { id: 'export', label: 'Export' },
   { id: 'app', label: 'App' },
 ];
-
-const SERVER_INSTALL_SNAPSHOT = {
-  canPromptInstall: false,
-  isStandalone: false,
-  isIos: false,
-};
-
-function subscribeOnlineStatus(callback) {
-  window.addEventListener('online', callback);
-  window.addEventListener('offline', callback);
-  return () => {
-    window.removeEventListener('online', callback);
-    window.removeEventListener('offline', callback);
-  };
-}
-
-function getOnlineSnapshot() {
-  return typeof navigator !== 'undefined' ? navigator.onLine : true;
-}
-
-function getServerOnlineSnapshot() {
-  return true;
-}
 
 export function SettingsSheet({
   viewedDisplayMonth,
@@ -86,16 +60,8 @@ export function SettingsSheet({
   const [settingsError, setSettingsError] = useState(null);
   const [installBusy, setInstallBusy] = useState(false);
 
-  const installState = useSyncExternalStore(
-    subscribePwaInstall,
-    getPwaInstallSnapshot,
-    () => SERVER_INSTALL_SNAPSHOT,
-  );
-  const isOnline = useSyncExternalStore(
-    subscribeOnlineStatus,
-    getOnlineSnapshot,
-    getServerOnlineSnapshot,
-  );
+  const installState = usePwaInstallState();
+  const isOnline = useOnlineStatus();
   const installGuidance = getInstallGuidance(installState);
 
   const audioAvailable = isWebAudioAvailable();

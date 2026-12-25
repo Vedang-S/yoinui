@@ -7,7 +7,6 @@ import {
   computeTagPlacement,
   DEFAULT_FRAME_ID,
   getFrameById,
-  getNextTagAlign,
   pickRandomTagAlign,
   resolveWaxSealCorner,
   STAR_IMAGE_FRAMES,
@@ -35,16 +34,11 @@ test('getFrameById falls back safely to default frame', () => {
   assert.equal(getFrameById(undefined).id, DEFAULT_FRAME_ID);
 });
 
-test('pickRandomTagAlign and getNextTagAlign cover left, center, and right', () => {
+test('pickRandomTagAlign covers left, center, and right', () => {
   assert.equal(pickRandomTagAlign(() => 0.01), 'left');
   assert.equal(pickRandomTagAlign(() => 0.5), 'center');
   assert.equal(pickRandomTagAlign(() => 0.99), 'right');
   assert.equal(pickRandomTagAlign(() => 1.5), 'right');
-
-  assert.equal(getNextTagAlign('left'), 'center');
-  assert.equal(getNextTagAlign('center'), 'right');
-  assert.equal(getNextTagAlign('right'), 'left');
-  assert.equal(getNextTagAlign('invalid'), 'left');
 });
 
 test('resolveWaxSealCorner always stays away from the yoinui tag', () => {

@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import rough from 'roughjs';
+import { useBlobUrl } from '../hooks/useBlobUrl.js';
 import { ensureVisibleInkColor } from '../lib/colorContrast.js';
 import {
   applyCanvasPhotoTransform,
@@ -19,6 +20,7 @@ import {
 } from '../lib/stickers.js';
 import { uiSounds } from '../lib/uiSounds.js';
 import { useIsDesktopPointer } from '../lib/useIsDesktopPointer.js';
+import { CornerTack } from './StitchIcons.jsx';
 import './ScrapbookDrawPad.css';
 
 function createItemId(prefix, seq) {
@@ -56,27 +58,6 @@ function getTwoPointerMetrics(pointersMap) {
     midX: (a.x + b.x) / 2,
     midY: (a.y + b.y) / 2,
   };
-}
-
-function useBlobUrl(blob) {
-  const [urlState, setUrlState] = useState({ blob: null, url: '' });
-
-  useEffect(() => {
-    if (!blob) return undefined;
-    let cancelled = false;
-    const objectUrl = URL.createObjectURL(blob);
-    queueMicrotask(() => {
-      if (!cancelled) {
-        setUrlState({ blob, url: objectUrl });
-      }
-    });
-    return () => {
-      cancelled = true;
-      URL.revokeObjectURL(objectUrl);
-    };
-  }, [blob]);
-
-  return blob && urlState.blob === blob ? urlState.url : '';
 }
 
 function MoveIcon() {
@@ -151,49 +132,6 @@ function TrashIcon({ size = 18 }) {
       <path d="M3 6h18" />
       <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2" />
       <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-    </svg>
-  );
-}
-
-function CornerTack({ seed, color, className }) {
-  const paths = useMemo(() => {
-    const generator = rough.generator();
-    const a = generator.line(3, 15, 16, 3, {
-      seed,
-      roughness: 1.4,
-      stroke: color,
-      strokeWidth: 1.45,
-      disableMultiStroke: true,
-    });
-    const b = generator.line(6, 4, 15, 13, {
-      seed: seed + 7,
-      roughness: 1.4,
-      stroke: color,
-      strokeWidth: 1.35,
-      disableMultiStroke: true,
-    });
-    return [...generator.toPaths(a), ...generator.toPaths(b)];
-  }, [color, seed]);
-
-  return (
-    <svg
-      className={className}
-      width="16"
-      height="16"
-      viewBox="0 0 20 20"
-      aria-hidden="true"
-      focusable="false"
-    >
-      {paths.map((info, i) => (
-        <path
-          key={i}
-          d={info.d}
-          fill="none"
-          stroke={info.stroke || color}
-          strokeWidth={info.strokeWidth || 1.4}
-          strokeLinecap="round"
-        />
-      ))}
     </svg>
   );
 }
@@ -529,6 +467,7 @@ function InteractiveCanvasPhoto({
         <CornerTack
           seed={seed}
           color={tackPrimary}
+          size={16}
           className="scrapbook-pad__photo-tack scrapbook-pad__photo-tack--tl"
         />
         {isFailed ? (
@@ -565,6 +504,7 @@ function InteractiveCanvasPhoto({
         <CornerTack
           seed={seed + 13}
           color={tackSecondary}
+          size={16}
           className="scrapbook-pad__photo-tack scrapbook-pad__photo-tack--br"
         />
       </div>

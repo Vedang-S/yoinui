@@ -60,7 +60,7 @@ export function resolveConnectionString(env = process.env) {
   return '';
 }
 
-function createHttpError(status, message, { expose = status < 500 } = {}) {
+export function createHttpError(status, message, { expose = status < 500 } = {}) {
   const error = new Error(message);
   error.status = status;
   error.expose = expose;

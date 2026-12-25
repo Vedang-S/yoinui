@@ -15,7 +15,6 @@ export const DEFAULT_PHOTO_LAYOUT = {
 
 const VALID_ALIGNS = ['left', 'center', 'right'];
 const VALID_SIZES = ['small', 'medium', 'full'];
-const TILT_STEPS = [-3, 0, 3];
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value));
@@ -116,96 +115,6 @@ export function normalizePhotoLayout(raw) {
 }
 
 /**
- * Cycles alignment: left -> center -> right -> left.
- */
-export function cyclePhotoAlign(layout) {
-  const current = normalizePhotoLayout(layout);
-  const idx = VALID_ALIGNS.indexOf(current.align);
-  return {
-    ...current,
-    align: VALID_ALIGNS[(idx + 1) % VALID_ALIGNS.length],
-  };
-}
-
-/**
- * Cycles size: small -> medium -> full -> small.
- */
-export function cyclePhotoSize(layout) {
-  const current = normalizePhotoLayout(layout);
-  const idx = VALID_SIZES.indexOf(current.size);
-  return {
-    ...current,
-    size: VALID_SIZES[(idx + 1) % VALID_SIZES.length],
-  };
-}
-
-/**
- * Cycles subtle scrapbook tilt: -3 -> 0 -> +3 -> -3.
- */
-export function cyclePhotoTilt(layout) {
-  const current = normalizePhotoLayout(layout);
-  const idx = TILT_STEPS.indexOf(current.tiltDeg);
-  return {
-    ...current,
-    tiltDeg: TILT_STEPS[(idx + 1) % TILT_STEPS.length],
-  };
-}
-
-/**
- * Rotates a photo by +90 degrees modulo 360.
- */
-export function turnPhoto90(layout) {
-  const current = normalizePhotoLayout(layout);
-  return {
-    ...current,
-    turnDeg: (current.turnDeg + 90) % 360,
-  };
-}
-
-/**
- * Merges freeform drag/pinch/rotate transform values into a photo layout,
- * safely clamping all coordinates, scale, and angle.
- */
-export function applyPhotoTransform(layout, patch) {
-  const current = normalizePhotoLayout(layout);
-  if (!patch || typeof patch !== 'object') return current;
-  return normalizePhotoLayout({
-    ...current,
-    offsetX: patch.offsetX ?? current.offsetX,
-    offsetY: patch.offsetY ?? current.offsetY,
-    scale: patch.scale ?? current.scale,
-    angleDeg: patch.angleDeg ?? current.angleDeg,
-  });
-}
-
-/**
- * Resets freeform drag/pinch/rotate transform values back to neutral.
- */
-export function resetPhotoTransform(layout) {
-  const current = normalizePhotoLayout(layout);
-  return {
-    ...current,
-    offsetX: 0,
-    offsetY: 0,
-    scale: 1,
-    angleDeg: 0,
-  };
-}
-
-/**
- * Returns true if the photo has any freeform drag, scale, or twist applied.
- */
-export function hasCustomPhotoTransform(layout) {
-  const current = normalizePhotoLayout(layout);
-  return (
-    current.offsetX !== 0 ||
-    current.offsetY !== 0 ||
-    current.scale !== 1 ||
-    current.angleDeg !== 0
-  );
-}
-
-/**
  * Builds an initial layout for a photo added directly into the unified
  * scrapbook canvas, gently staggering multiple prints.
  */
@@ -242,24 +151,6 @@ export function applyCanvasPhotoTransform(layout, patch) {
     turnDeg: patch.turnDeg ?? current.turnDeg,
     tiltDeg: patch.tiltDeg ?? current.tiltDeg,
   });
-}
-
-/**
- * Resets an in-canvas photo back to centered neutral scale and rotation.
- */
-export function resetCanvasPhotoTransform(layout) {
-  const current = normalizePhotoLayout(layout);
-  return {
-    ...current,
-    inCanvas: true,
-    canvasX: 50,
-    canvasY: 50,
-    canvasWidthPct: 54,
-    scale: 1,
-    angleDeg: 0,
-    turnDeg: 0,
-    tiltDeg: 0,
-  };
 }
 
 /**
