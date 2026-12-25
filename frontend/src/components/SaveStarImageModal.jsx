@@ -14,6 +14,7 @@ import {
   loadStarExportAssets,
   renderStarToCanvas,
 } from '../lib/starImageRenderer.js';
+import { shareStarPngBlob } from '../lib/starImageShare.js';
 import { uiSounds } from '../lib/uiSounds.js';
 import { useTheme } from '../themes/useTheme.js';
 import { BackArrowButton } from './BackArrowButton.jsx';
@@ -236,20 +237,6 @@ export function SaveStarImageModal({
   const activeFrame = useMemo(() => getFrameById(frameId), [frameId]);
   const modalSeed = entry?.seed ?? getStarSeed(dateKey);
 
-  const canShareFile = useMemo(() => {
-    if (typeof navigator === 'undefined' || typeof navigator.canShare !== 'function') {
-      return false;
-    }
-    try {
-      const probe = new File([new Uint8Array([137, 80, 78, 71])], 'star.png', {
-        type: 'image/png',
-      });
-      return navigator.canShare({ files: [probe] });
-    } catch {
-      return false;
-    }
-  }, []);
-
   useEffect(() => {
     const previousFocus = document.activeElement;
     dialogRef.current?.focus({ preventScroll: true });
@@ -326,7 +313,7 @@ export function SaveStarImageModal({
 
   useEffect(() => {
     if (!feedback) return undefined;
-    const timer = setTimeout(() => setFeedback(''), 2600);
+    const timer = setTimeout(() => setFeedback(''), 3800);
     return () => clearTimeout(timer);
   }, [feedback]);
 
@@ -349,21 +336,26 @@ export function SaveStarImageModal({
   };
 
   const handleSharePng = async () => {
-    if (!canvasRef.current || !assetsReady || isSaving || !canShareFile) return;
+    if (!canvasRef.current || !assetsReady || isSaving) return;
     setIsSaving(true);
     setActionError('');
     setFeedback('');
     try {
       const blob = await exportCanvasToPngBlob(canvasRef.current);
       const filename = buildStarImageFilename(dateKey, frameId);
-      const file = new File([blob], filename, { type: 'image/png' });
-      await navigator.share({ files: [file], title: 'Yoinui star' });
-      uiSounds.playTap();
-      setFeedback('Shared');
-    } catch (err) {
-      if (err?.name !== 'AbortError') {
-        setActionError('Could not share this image. Try saving PNG instead.');
+      const result = await shareStarPngBlob({
+        blob,
+        filename,
+        onDownloadFallback: (fallbackBlob, fallbackName) => {
+          triggerFileDownload(fallbackBlob, fallbackName, 'image/png');
+        },
+      });
+      if (result.method !== 'cancelled') {
+        uiSounds.playTap();
+        setFeedback(result.message);
       }
+    } catch (err) {
+      setActionError(err?.message || 'Could not share this image. Try saving PNG instead.');
     } finally {
       setIsSaving(false);
     }
@@ -515,26 +507,6 @@ export function SaveStarImageModal({
           </div>
 
           <div className="save-image-modal__actions">
-            {canShareFile ? (
-              <button
-                type="button"
-                className="save-image-modal__share-btn"
-                disabled={!assetsReady || isSaving}
-                onClick={handleSharePng}
-              >
-                <span className="save-image-modal__share-label">
-                  <SharePngIcon />
-                  <span>Share</span>
-                </span>
-                <RoughStroke
-                  variant="small-underline"
-                  seed={modalSeed + 53}
-                  width={64}
-                  height={7}
-                />
-              </button>
-            ) : null}
-
             <div className="save-image-modal__save-wrap">
               <RoughPatch seed={modalSeed + 41} tone="gold">
                 <button
@@ -548,6 +520,24 @@ export function SaveStarImageModal({
                 </button>
               </RoughPatch>
             </div>
+
+            <button
+              type="button"
+              className="save-image-modal__share-btn"
+              disabled={!assetsReady || isSaving}
+              onClick={handleSharePng}
+            >
+              <span className="save-image-modal__share-label">
+                <SharePngIcon />
+                <span>Share</span>
+              </span>
+              <RoughStroke
+                variant="small-underline"
+                seed={modalSeed + 53}
+                width={64}
+                height={7}
+              />
+            </button>
           </div>
         </section>
       </div>
