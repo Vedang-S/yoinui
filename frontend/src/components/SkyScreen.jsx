@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   getCachedFriendStarsForMonth,
   getEntryWithMedia,
@@ -14,6 +14,7 @@ import {
 } from '../db/database.js';
 import { isEntrySealed } from '../lib/keepsakeDrawer.js';
 import { fetchMonthFriendStars } from '../lib/friendsClient.js';
+import { createRetryableLazy } from '../lib/lazyWithRetry.js';
 import {
   getMondayColumnIndex,
   getMonthCalendarLayout,
@@ -32,24 +33,33 @@ import { useTheme } from '../themes/useTheme.js';
 import { MonthConstellationLayer } from './MonthConstellationLayer.jsx';
 import { RoughPatch } from './RoughPatch.jsx';
 import { RoughStroke } from './RoughStroke.jsx';
+import { SheetErrorBoundary, SheetLoadingFallback } from './SheetBoundary.jsx';
 import { StitchedStar } from './StitchedStar.jsx';
 import './SkyScreen.css';
 
-const StarComposer = lazy(() =>
+const StarComposer = createRetryableLazy(() =>
   import('./StarComposer.jsx').then((mod) => ({ default: mod.StarComposer })),
 );
-const DayMemoryView = lazy(() =>
+const DayMemoryView = createRetryableLazy(() =>
   import('./DayMemoryView.jsx').then((mod) => ({ default: mod.DayMemoryView })),
 );
-const SettingsSheet = lazy(() =>
+const SettingsSheet = createRetryableLazy(() =>
   import('./SettingsSheet.jsx').then((mod) => ({ default: mod.SettingsSheet })),
 );
-const FriendsSheet = lazy(() =>
+const FriendsSheet = createRetryableLazy(() =>
   import('./FriendsSheet.jsx').then((mod) => ({ default: mod.FriendsSheet })),
 );
-const KeepsakeDrawer = lazy(() =>
+const KeepsakeDrawer = createRetryableLazy(() =>
   import('./KeepsakeDrawer.jsx').then((mod) => ({ default: mod.KeepsakeDrawer })),
 );
+
+const SHEET_LOADERS = {
+  composer: StarComposer,
+  memory: DayMemoryView,
+  settings: SettingsSheet,
+  friends: FriendsSheet,
+  drawer: KeepsakeDrawer,
+};
 
 function KeepsakeIcon() {
   return (
@@ -445,6 +455,7 @@ export function SkyScreen({
   const [reloadNonce, setReloadNonce] = useState(0);
 
   const [activeSheet, setActiveSheet] = useState(null);
+  const [sheetRetryNonce, setSheetRetryNonce] = useState(0);
   const [settingsInitialTab, setSettingsInitialTab] = useState('themes');
   const [selectedDateKey, setSelectedDateKey] = useState(null);
   const [selectedMemory, setSelectedMemory] = useState(null);
@@ -1080,6 +1091,12 @@ export function SkyScreen({
             className="sky-screen__nav-btn"
             aria-label="Settings"
             title="Settings"
+            onPointerEnter={() => {
+              SettingsSheet.preload();
+            }}
+            onFocus={() => {
+              SettingsSheet.preload();
+            }}
             onClick={() => {
               uiSounds.playTap();
               setSettingsInitialTab('themes');
@@ -1259,11 +1276,18 @@ export function SkyScreen({
         ) : null}
       </div>
 
+      <SheetErrorBoundary
+        resetKey={`${activeSheet ?? 'none'}-${sheetRetryNonce}`}
+        onClose={() => setActiveSheet(null)}
+        onRetry={() => {
+          const loader = activeSheet ? SHEET_LOADERS[activeSheet] : null;
+          loader?.reset?.();
+          setSheetRetryNonce((n) => n + 1);
+        }}
+      >
       <Suspense
         fallback={
-          <div className="sky-screen__sheet-fallback" role="status" aria-live="polite">
-            Unrolling cloth…
-          </div>
+          <SheetLoadingFallback onClose={() => setActiveSheet(null)} />
         }
       >
         {activeSheet === 'composer' ? (
@@ -1349,6 +1373,7 @@ export function SkyScreen({
           />
         ) : null}
       </Suspense>
+      </SheetErrorBoundary>
     </div>
   );
 }

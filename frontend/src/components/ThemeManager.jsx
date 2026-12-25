@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { createRetryableLazy } from '../lib/lazyWithRetry.js';
 import { BACKGROUND_ANIMATION_OPTIONS } from '../lib/skyAnimations.js';
 import { uiSounds } from '../lib/uiSounds.js';
 import {
@@ -6,9 +7,15 @@ import {
   encodeThemeShareCode,
 } from '../themes/themeShareCode.js';
 import { useTheme } from '../themes/useTheme.js';
-import { CustomThemeCreator } from './CustomThemeCreator.jsx';
 import { ScrapbookOptionCarousel } from './ScrapbookOptionCarousel.jsx';
+import { SheetErrorBoundary, SheetLoadingFallback } from './SheetBoundary.jsx';
 import './ThemeManager.css';
+
+const CustomThemeCreator = createRetryableLazy(() =>
+  import('./CustomThemeCreator.jsx').then((mod) => ({
+    default: mod.CustomThemeCreator,
+  })),
+);
 
 export function ThemeManager({ viewedDisplayMonth, onError }) {
   const {
@@ -24,6 +31,7 @@ export function ThemeManager({ viewedDisplayMonth, onError }) {
   } = useTheme();
 
   const [creatorOpen, setCreatorOpen] = useState(false);
+  const [creatorRetryNonce, setCreatorRetryNonce] = useState(0);
   const [editingTheme, setEditingTheme] = useState(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importCode, setImportCode] = useState('');
@@ -210,18 +218,36 @@ export function ThemeManager({ viewedDisplayMonth, onError }) {
   };
 
   if (creatorOpen) {
+    const closeCreator = () => {
+      setCreatorOpen(false);
+      setEditingTheme(null);
+    };
+    const retryCreator = () => {
+      CustomThemeCreator.reset();
+      setCreatorRetryNonce((n) => n + 1);
+    };
     return (
-      <CustomThemeCreator
-        initialTheme={editingTheme}
-        onSaved={() => {
-          setCreatorOpen(false);
-          setEditingTheme(null);
-        }}
-        onCancel={() => {
-          setCreatorOpen(false);
-          setEditingTheme(null);
-        }}
-      />
+      <SheetErrorBoundary
+        resetKey={`creator-${creatorRetryNonce}`}
+        onClose={closeCreator}
+        onRetry={retryCreator}
+        inline
+      >
+        <Suspense
+          fallback={
+            <SheetLoadingFallback
+              label="Opening cloth studio…"
+              onClose={closeCreator}
+            />
+          }
+        >
+          <CustomThemeCreator
+            initialTheme={editingTheme}
+            onSaved={closeCreator}
+            onCancel={closeCreator}
+          />
+        </Suspense>
+      </SheetErrorBoundary>
     );
   }
 
