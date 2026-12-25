@@ -1,0 +1,333 @@
+.friends-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-bottom: 32px;
+}
+
+.friends-sheet__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.friends-sheet__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  transform: rotate(var(--tilt-header));
+  transform-origin: left center;
+}
+
+.friends-sheet__title {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: clamp(2.4rem, 9vw, 3.1rem);
+  font-weight: 400;
+  line-height: 0.96;
+  color: var(--thread);
+}
+
+.friends-sheet__subtitle {
+  margin: 8px 0 0;
+  max-width: 38ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--thread-soft);
+}
+
+.friends-sheet__notice {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px dashed color-mix(in srgb, var(--thread-soft) 45%, transparent);
+  border-radius: 10px;
+  background-color: var(--cloth-light);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--thread-soft);
+}
+
+.friends-sheet__section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.friends-sheet__section-title {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--thread);
+}
+
+.friends-sheet__note {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.92rem;
+  line-height: 1.48;
+  color: var(--thread-soft);
+}
+
+.friends-sheet__divider {
+  width: 100%;
+  border-top: 1px dashed color-mix(in srgb, var(--thread-soft) 32%, transparent);
+}
+
+.friends-sheet__switch-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.friends-sheet__switch-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.friends-sheet__switch {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  width: 56px;
+  height: 44px;
+  padding: 6px 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.friends-sheet__switch::before {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px dashed var(--thread-soft);
+  background-color: var(--cloth-light);
+  transition: border-color var(--motion-subtle) ease-out;
+}
+
+.friends-sheet__switch--on::before {
+  border-style: solid;
+  border-color: var(--thread-gold);
+}
+
+.friends-sheet__switch-knob {
+  position: absolute;
+  left: 8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--thread-soft);
+  transition:
+    transform var(--motion-subtle) cubic-bezier(0.22, 1, 0.36, 1),
+    background-color var(--motion-subtle) ease-out;
+}
+
+.friends-sheet__switch--on .friends-sheet__switch-knob {
+  transform: translateX(20px);
+  background-color: var(--thread-gold);
+}
+
+.friends-sheet__form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.friends-sheet__label {
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  color: var(--thread-soft);
+}
+
+.friends-sheet__input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.friends-sheet__input {
+  flex: 1 1 180px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px dashed color-mix(in srgb, var(--thread-soft) 50%, transparent);
+  border-radius: 8px;
+  background-color: var(--cloth-light);
+  color: var(--thread);
+  font-family: var(--font-display);
+  font-size: 1rem;
+}
+
+.friends-sheet__input--code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.friends-sheet__input:focus {
+  outline: none;
+  border-style: solid;
+  border-color: var(--thread-gold);
+}
+
+.friends-sheet__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px dashed var(--thread-gold);
+  border-radius: 999px;
+  background-color: var(--cloth-light);
+  color: var(--thread-gold);
+  font-family: var(--font-ui);
+  font-size: 0.94rem;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity var(--motion-subtle) ease-out;
+}
+
+.friends-sheet__btn:hover:not(:disabled) {
+  opacity: 0.86;
+}
+
+.friends-sheet__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.friends-sheet__code-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px dashed color-mix(in srgb, var(--thread-gold) 50%, transparent);
+  border-radius: 12px;
+  background-color: var(--cloth-light);
+}
+
+.friends-sheet__code-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.friends-sheet__name {
+  font-family: var(--font-ui);
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--thread);
+}
+
+.friends-sheet__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--thread-gold);
+}
+
+.friends-sheet__code-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.friends-sheet__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.friends-sheet__friend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px dashed color-mix(in srgb, var(--thread-soft) 36%, transparent);
+  border-radius: 10px;
+  background-color: var(--cloth-light);
+}
+
+.friends-sheet__friend-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.friends-sheet__friend-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: var(--thread-soft);
+}
+
+.friends-sheet__link {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 4px 4px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  color: var(--thread-gold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.friends-sheet__link--soft {
+  color: var(--thread-soft);
+  align-self: center;
+}
+
+.friends-sheet__link:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.friends-sheet__status {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.94rem;
+  color: var(--thread-gold);
+}
+
+.friends-sheet__error {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  color: var(--thread-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .friends-sheet__switch::before,
+  .friends-sheet__switch-knob,
+  .friends-sheet__btn {
+    transition: none;
+  }
+}

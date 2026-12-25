@@ -1,7 +1,9 @@
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import {
+  getFriendsDisplaySettings,
   getKeepsakeSummary,
   getSoundSettings,
+  saveFriendsDisplaySettings,
   saveSoundSettings,
 } from '../db/database.js';
 import { formatCountsSentence } from '../lib/exportFormats.js';
@@ -30,6 +32,7 @@ import './SettingsSheet.css';
 const SETTINGS_TABS = [
   { id: 'themes', label: 'Themes' },
   { id: 'sound', label: 'Sound' },
+  { id: 'friends', label: 'Friends' },
   { id: 'backup', label: 'Backup' },
   { id: 'restore', label: 'Restore' },
   { id: 'export', label: 'Export' },
@@ -61,6 +64,9 @@ function getServerOnlineSnapshot() {
 
 export function SettingsSheet({
   viewedDisplayMonth,
+  onFriendsDisplayChange,
+  onOpenFriends,
+  onReplayWalkthrough,
   onRestored,
   onClose,
 }) {
@@ -75,6 +81,7 @@ export function SettingsSheet({
   const [soundVolume, setSoundVolume] = useState(DEFAULT_NIGHT_HUSH_VOLUME);
   const [soundAmbience, setSoundAmbience] = useState(DEFAULT_AMBIENCE_ID);
   const [sfxEnabled, setSfxEnabled] = useState(true);
+  const [showFriendsOnCalendar, setShowFriendsOnCalendar] = useState(true);
   const [settingsError, setSettingsError] = useState(null);
   const [installBusy, setInstallBusy] = useState(false);
 
@@ -99,9 +106,10 @@ export function SettingsSheet({
 
     async function hydrate() {
       try {
-        const [counts, sound] = await Promise.all([
+        const [counts, sound, friendsDisplay] = await Promise.all([
           getKeepsakeSummary(),
           getSoundSettings(),
+          getFriendsDisplaySettings(),
         ]);
         if (cancelled) return;
         setSummary(counts);
@@ -110,6 +118,7 @@ export function SettingsSheet({
         setSoundVolume(sound.volume);
         setSoundAmbience(sound.ambience ?? DEFAULT_AMBIENCE_ID);
         setSfxEnabled(sound.sfxEnabled);
+        setShowFriendsOnCalendar(friendsDisplay.showOnCalendar);
         uiSounds.setEnabled(sound.sfxEnabled);
       } catch (err) {
         if (!cancelled) {
@@ -232,6 +241,19 @@ export function SettingsSheet({
       ambience: soundAmbience,
     }).catch(() => {
       // Keep live volume applied cleanly
+    });
+  };
+
+  const handleToggleFriendsOnCalendar = () => {
+    const next = !showFriendsOnCalendar;
+    uiSounds.playTap();
+    setShowFriendsOnCalendar(next);
+    setSettingsError(null);
+    onFriendsDisplayChange?.(next);
+    saveFriendsDisplaySettings({ showOnCalendar: next }).catch((err) => {
+      setSettingsError(
+        err instanceof Error ? err.message : 'Could not save friends sky preference.',
+      );
     });
   };
 
@@ -446,6 +468,67 @@ export function SettingsSheet({
               </p>
             ) : null}
           </section>
+        ) : activeTab === 'friends' ? (
+          <section
+            id={`${uid}-panel-friends`}
+            role="tabpanel"
+            aria-labelledby={`${uid}-tab-friends`}
+            className="settings-sheet__panel"
+          >
+            <div className="settings-sheet__group">
+              <div className="settings-sheet__sound-row">
+                <div className="settings-sheet__sound-copy">
+                  <h3 className="settings-sheet__section-title">
+                    Show friends&apos; stars on my sky
+                  </h3>
+                  <p className="settings-sheet__note">
+                    Display quiet marks from friends on shared dates in your monthly sky.
+                    Turn this off anytime to see only your own stars.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={showFriendsOnCalendar}
+                  aria-label="Show friends' stars on my sky"
+                  className={
+                    showFriendsOnCalendar
+                      ? 'settings-sheet__switch settings-sheet__switch--on'
+                      : 'settings-sheet__switch'
+                  }
+                  onClick={handleToggleFriendsOnCalendar}
+                >
+                  <span className="settings-sheet__switch-knob" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="settings-sheet__divider" aria-hidden="true" />
+
+              <p className="settings-sheet__note">
+                Pair with friends using private codes (like SKY-4H8K) and choose which
+                days to share. Nothing leaves your device unless you switch sharing on.
+              </p>
+
+              {onOpenFriends ? (
+                <button
+                  type="button"
+                  className="settings-sheet__install-btn"
+                  onClick={() => {
+                    uiSounds.playTap();
+                    onOpenFriends();
+                  }}
+                >
+                  Open Friends
+                </button>
+              ) : null}
+            </div>
+
+            {settingsError ? (
+              <p className="settings-sheet__error" role="alert">
+                {settingsError}
+              </p>
+            ) : null}
+          </section>
         ) : activeTab === 'app' ? (
           <section
             id={`${uid}-panel-app`}
@@ -488,6 +571,30 @@ export function SettingsSheet({
                     : 'No internet connection right now. Every star, photo, voice note, sketch, and custom cloth still saves safely on this device.'}
                 </p>
               </div>
+
+              {onReplayWalkthrough ? (
+                <>
+                  <div className="settings-sheet__divider" aria-hidden="true" />
+                  <div className="settings-sheet__group-head">
+                    <h3 className="settings-sheet__section-title">Quick guide</h3>
+                    <p className="settings-sheet__note">
+                      Take a brief four-card look at saving stars, drifting through
+                      months, custom cloths, and local privacy.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="settings-sheet__install-btn"
+                    onClick={() => {
+                      uiSounds.playTap();
+                      onClose();
+                      onReplayWalkthrough();
+                    }}
+                  >
+                    Replay quick guide
+                  </button>
+                </>
+              ) : null}
             </div>
           </section>
         ) : (

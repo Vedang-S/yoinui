@@ -1,6 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BACKGROUND_ANIMATION_OPTIONS } from '../lib/skyAnimations.js';
 import { uiSounds } from '../lib/uiSounds.js';
+import {
+  decodeThemeShareCode,
+  encodeThemeShareCode,
+} from '../themes/themeShareCode.js';
 import { useTheme } from '../themes/useTheme.js';
 import { CustomThemeCreator } from './CustomThemeCreator.jsx';
 import { ScrapbookOptionCarousel } from './ScrapbookOptionCarousel.jsx';
@@ -15,11 +19,49 @@ export function ThemeManager({ viewedDisplayMonth, onError }) {
     setMonthTheme,
     setFavouriteTheme,
     setAmbientMotionOverride,
+    saveUserTheme,
     deleteUserTheme,
   } = useTheme();
 
   const [creatorOpen, setCreatorOpen] = useState(false);
   const [editingTheme, setEditingTheme] = useState(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importCode, setImportCode] = useState('');
+  const [importPreview, setImportPreview] = useState(null);
+  const [importError, setImportError] = useState(null);
+  const [importBusy, setImportBusy] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState(null);
+  const decodeSeqRef = useRef(0);
+
+  useEffect(() => {
+    if (!importOpen) return undefined;
+    const trimmed = importCode.trim();
+    if (!trimmed) {
+      return undefined;
+    }
+
+    decodeSeqRef.current += 1;
+    const seqId = decodeSeqRef.current;
+    let cancelled = false;
+
+    decodeThemeShareCode(trimmed)
+      .then((result) => {
+        if (cancelled || decodeSeqRef.current !== seqId) return;
+        setImportPreview(result);
+        setImportError(null);
+      })
+      .catch((err) => {
+        if (cancelled || decodeSeqRef.current !== seqId) return;
+        setImportPreview(null);
+        setImportError(
+          err instanceof Error ? err.message : 'That cloth code could not be read.',
+        );
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [importCode, importOpen]);
 
   const builtInThemes = availableThemes.filter((item) => !item.isCustom);
   const customThemeList = availableThemes.filter((item) => item.isCustom);
@@ -85,8 +127,85 @@ export function ThemeManager({ viewedDisplayMonth, onError }) {
     onError?.(null);
     try {
       await deleteUserTheme(themeId);
+      setShareFeedback((prev) => (prev?.themeId === themeId ? null : prev));
     } catch (err) {
       onError?.(err instanceof Error ? err.message : 'Could not remove custom theme.');
+    }
+  };
+
+  const handleShareCustom = async (item) => {
+    uiSounds.playTap();
+    onError?.(null);
+    try {
+      const { code, droppedPhoto } = await encodeThemeShareCode(item);
+      let copied = false;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(code);
+          copied = true;
+        } catch {
+          copied = false;
+        }
+      }
+      setShareFeedback({
+        themeId: item.id,
+        themeName: item.name,
+        code,
+        copied,
+        droppedPhoto,
+      });
+    } catch (err) {
+      onError?.(err instanceof Error ? err.message : 'Could not create cloth code.');
+    }
+  };
+
+  const handleCopyShareCode = async () => {
+    if (!shareFeedback?.code) return;
+    uiSounds.playTap();
+    try {
+      await navigator.clipboard?.writeText(shareFeedback.code);
+      setShareFeedback((prev) => (prev ? { ...prev, copied: true } : prev));
+    } catch {
+      setShareFeedback((prev) => (prev ? { ...prev, copied: false } : prev));
+    }
+  };
+
+  const handleToggleImport = () => {
+    uiSounds.playTap();
+    onError?.(null);
+    setImportOpen((open) => !open);
+    setImportCode('');
+    setImportPreview(null);
+    setImportError(null);
+  };
+
+  const handleImportChange = (event) => {
+    const nextValue = event.target.value;
+    setImportCode(nextValue);
+    if (!nextValue.trim()) {
+      decodeSeqRef.current += 1;
+      setImportPreview(null);
+      setImportError(null);
+    }
+  };
+
+  const handleCommitImport = async () => {
+    if (!importPreview?.theme || importBusy) return;
+    setImportBusy(true);
+    onError?.(null);
+    try {
+      await saveUserTheme(importPreview.theme, { applyToMonth: true });
+      uiSounds.playStitchComplete();
+      setImportOpen(false);
+      setImportCode('');
+      setImportPreview(null);
+      setImportError(null);
+    } catch (err) {
+      setImportError(
+        err instanceof Error ? err.message : 'Could not import that cloth code.',
+      );
+    } finally {
+      setImportBusy(false);
     }
   };
 
@@ -168,6 +287,13 @@ export function ThemeManager({ viewedDisplayMonth, onError }) {
               <button
                 type="button"
                 className="theme-manager__link"
+                onClick={() => handleShareCustom(item)}
+              >
+                Share
+              </button>
+              <button
+                type="button"
+                className="theme-manager__link"
                 onClick={() => {
                   uiSounds.playTap();
                   setEditingTheme(item);
@@ -223,8 +349,85 @@ export function ThemeManager({ viewedDisplayMonth, onError }) {
             </svg>
             <span>Surprise me</span>
           </button>
+          <button
+            type="button"
+            className="theme-manager__import-btn"
+            aria-expanded={importOpen}
+            onClick={handleToggleImport}
+          >
+            Import code
+          </button>
         </div>
       </div>
+
+      {importOpen ? (
+        <div className="theme-manager__import-panel">
+          <label className="theme-manager__import-label" htmlFor="cloth-code-input">
+            Paste a Yoinui cloth code
+          </label>
+          <textarea
+            id="cloth-code-input"
+            rows={3}
+            className="theme-manager__import-input"
+            placeholder="YOINUI-CLOTH-v1:..."
+            value={importCode}
+            onChange={handleImportChange}
+            spellCheck={false}
+          />
+          {importError ? (
+            <p className="theme-manager__import-error" role="alert">
+              {importError}
+            </p>
+          ) : null}
+          {importPreview?.theme ? (
+            <div className="theme-manager__import-preview">
+              <span
+                className="theme-manager__import-preview-banner"
+                style={{ backgroundColor: importPreview.theme.colors.cloth }}
+                aria-hidden="true"
+              >
+                <span className="theme-manager__swatches">
+                  <span
+                    className="theme-manager__swatch"
+                    style={{ backgroundColor: importPreview.theme.colors.thread }}
+                  />
+                  <span
+                    className="theme-manager__swatch"
+                    style={{ backgroundColor: importPreview.theme.colors.threadGold }}
+                  />
+                </span>
+              </span>
+              <span className="theme-manager__import-preview-copy">
+                <span className="theme-manager__name">
+                  {importPreview.theme.name}
+                </span>
+                <span className="theme-manager__import-preview-meta">
+                  {importPreview.input.decorationMode === 'custom'
+                    ? 'Custom drawn cloth'
+                    : 'Built-in pattern cloth'}
+                </span>
+              </span>
+            </div>
+          ) : null}
+          <div className="theme-manager__import-actions">
+            <button
+              type="button"
+              className="theme-manager__create-btn"
+              disabled={!importPreview?.theme || importBusy}
+              onClick={handleCommitImport}
+            >
+              {importBusy ? 'Importing…' : 'Import & wear'}
+            </button>
+            <button
+              type="button"
+              className="theme-manager__link theme-manager__link--soft"
+              onClick={handleToggleImport}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
 
       <div className="theme-manager__group">
         <h3 className="theme-manager__subheading">Built-in cloths</h3>
@@ -235,6 +438,47 @@ export function ThemeManager({ viewedDisplayMonth, onError }) {
 
       <div className="theme-manager__group">
         <h3 className="theme-manager__subheading">Your custom cloths</h3>
+        {shareFeedback ? (
+          <div className="theme-manager__share-banner" role="status">
+            <p className="theme-manager__share-copy">
+              {shareFeedback.copied
+                ? `Copied cloth code for "${shareFeedback.themeName}".`
+                : `Cloth code ready for "${shareFeedback.themeName}" — copy below.`}{' '}
+              {shareFeedback.droppedPhoto
+                ? 'Uploaded background photos stay on your device.'
+                : ''}
+            </p>
+            <div className="theme-manager__code-row">
+              <input
+                type="text"
+                readOnly
+                className="theme-manager__code-input"
+                aria-label={`Cloth code for ${shareFeedback.themeName}`}
+                value={shareFeedback.code}
+                onFocus={(event) => event.target.select()}
+              />
+              <div className="theme-manager__share-actions">
+                <button
+                  type="button"
+                  className="theme-manager__link"
+                  onClick={handleCopyShareCode}
+                >
+                  Copy
+                </button>
+                <button
+                  type="button"
+                  className="theme-manager__link theme-manager__link--soft"
+                  onClick={() => {
+                    uiSounds.playTap();
+                    setShareFeedback(null);
+                  }}
+                >
+                  Done
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : null}
         {customThemeList.length === 0 ? (
           <p className="theme-manager__empty">
             No custom cloths yet. Make one with your own colours or a favourite photo.

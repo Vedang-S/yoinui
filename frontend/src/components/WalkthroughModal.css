@@ -1,0 +1,619 @@
+.walkthrough-modal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: color-mix(in srgb, var(--cloth-shadow) 76%, transparent);
+  animation: walkthrough-fade-in 240ms ease-out both;
+}
+
+.walkthrough-modal__backdrop--closing {
+  animation: walkthrough-fade-out 200ms ease-in both;
+}
+
+.walkthrough-modal__card {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 16px 22px 22px;
+  overflow: hidden;
+  border: 1px dashed color-mix(in srgb, var(--thread-gold) 52%, transparent);
+  border-radius: 18px;
+  background-color: var(--cloth);
+  color: var(--thread);
+  box-shadow: 0 24px 52px -12px var(--cloth-shadow);
+  animation: walkthrough-card-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  touch-action: pan-y;
+}
+
+.walkthrough-modal__card--closing {
+  animation: walkthrough-card-out 200ms ease-in both;
+}
+
+.walkthrough-modal__tack {
+  position: absolute;
+  color: color-mix(in srgb, var(--thread-gold) 52%, transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.walkthrough-modal__tack--tl {
+  top: 7px;
+  left: 7px;
+}
+
+.walkthrough-modal__tack--br {
+  right: 7px;
+  bottom: 7px;
+}
+
+.walkthrough-modal__specks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.walkthrough-modal__speck {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background-color: var(--thread-gold);
+  opacity: 0.25;
+  animation: wt-speck-twinkle 4.2s ease-in-out infinite;
+}
+
+.walkthrough-modal__speck--1 {
+  top: 18%;
+  left: 16%;
+  animation-delay: 0s;
+}
+
+.walkthrough-modal__speck--2 {
+  top: 13%;
+  right: 22%;
+  width: 2.5px;
+  height: 2.5px;
+  animation-delay: 1.3s;
+}
+
+.walkthrough-modal__speck--3 {
+  top: 34%;
+  right: 11%;
+  background-color: var(--thread);
+  animation-delay: 2.4s;
+}
+
+.walkthrough-modal__speck--4 {
+  top: 38%;
+  left: 10%;
+  width: 2.5px;
+  height: 2.5px;
+  background-color: var(--thread-soft);
+  animation-delay: 3.1s;
+}
+
+.walkthrough-modal__topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.walkthrough-modal__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+
+.walkthrough-modal__dot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.walkthrough-modal__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--thread-soft) 42%, transparent);
+  transition:
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease-out;
+}
+
+.walkthrough-modal__dot-btn--active .walkthrough-modal__dot {
+  width: 20px;
+  background-color: var(--thread-gold);
+}
+
+.walkthrough-modal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--thread-soft);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color var(--motion-subtle) ease-out,
+    transform var(--motion-subtle) ease-out;
+}
+
+.walkthrough-modal__close:hover {
+  color: var(--thread);
+}
+
+.walkthrough-modal__close:active {
+  transform: scale(0.92);
+}
+
+.walkthrough-modal__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 6px 6px 4px;
+}
+
+.walkthrough-modal__content--next {
+  animation: walkthrough-slide-from-right 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.walkthrough-modal__content--prev {
+  animation: walkthrough-slide-from-left 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.walkthrough-modal__medallion {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--cloth-light) 90%, var(--cloth));
+  color: var(--thread-gold);
+}
+
+.walkthrough-modal__medallion-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--thread-gold) 52%, transparent);
+  animation: wt-ring-orbit 32s linear infinite;
+}
+
+.walkthrough-modal__art {
+  position: relative;
+  z-index: 1;
+}
+
+.walkthrough-modal__title {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 1.04;
+  color: var(--thread);
+  transform: rotate(-1.2deg);
+}
+
+.walkthrough-modal__body {
+  margin: 6px 0 0;
+  max-width: 316px;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  line-height: 1.56;
+  color: var(--thread-soft);
+}
+
+.walkthrough-modal__footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.walkthrough-modal__back {
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  color: var(--thread-soft);
+  font-family: var(--font-ui);
+  font-size: 0.94rem;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--motion-subtle) ease-out;
+}
+
+.walkthrough-modal__back:hover {
+  color: var(--thread);
+}
+
+.walkthrough-modal__next {
+  min-height: 44px;
+  padding: 8px 22px;
+  border: 1px dashed var(--thread-gold);
+  border-radius: 999px;
+  background-color: var(--cloth-light);
+  color: var(--thread-gold);
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    opacity var(--motion-subtle) ease-out,
+    border-style var(--motion-subtle) ease-out,
+    transform var(--motion-subtle) ease-out;
+}
+
+.walkthrough-modal__next:hover {
+  opacity: 0.9;
+  border-style: solid;
+}
+
+.walkthrough-modal__next:active {
+  transform: scale(0.96);
+}
+
+/* Living hand-stitched illustration animations */
+.wt-star-outline {
+  stroke-dasharray: 100;
+  animation: wt-stitch-draw 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wt-star-core {
+  transform-origin: 32px 32px;
+  animation: wt-soft-pulse 2.8s ease-in-out infinite;
+}
+
+.wt-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wt-speck-twinkle 3.2s ease-in-out infinite;
+}
+
+.wt-twinkle--2 {
+  animation-delay: 1s;
+}
+
+.wt-twinkle--3 {
+  animation-delay: 2s;
+}
+
+.wt-shooting-star {
+  stroke-dasharray: 22 100;
+  stroke-dashoffset: 24;
+  animation: wt-shooting-glide 3.6s ease-in-out infinite;
+}
+
+.wt-constellation-line {
+  opacity: 0.55;
+  animation: wt-dash-breathe 3.8s ease-in-out infinite;
+}
+
+.wt-node {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wt-soft-pulse 3s ease-in-out infinite;
+}
+
+.wt-node--2 {
+  animation-delay: 0.9s;
+}
+
+.wt-node--3 {
+  animation-delay: 1.7s;
+}
+
+.wt-chevron-left {
+  animation: wt-nudge-left 2.6s ease-in-out infinite;
+}
+
+.wt-chevron-right {
+  animation: wt-nudge-right 2.6s ease-in-out infinite;
+}
+
+.wt-cloth-patch {
+  animation: wt-march 6s linear infinite;
+}
+
+.wt-swatch {
+  animation: wt-bob 3.2s ease-in-out infinite;
+}
+
+.wt-swatch--2 {
+  opacity: 0.8;
+  animation-delay: 1.4s;
+}
+
+.wt-wave {
+  stroke-dasharray: 100;
+  animation: wt-stitch-draw 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wt-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.55;
+  animation: wt-halo-breathe 3.6s ease-in-out infinite;
+}
+
+.wt-lock-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wt-soft-pulse 2.6s ease-in-out infinite;
+}
+
+.wt-mote {
+  animation: wt-mote-rise 4.2s ease-in-out infinite;
+}
+
+.wt-mote--2 {
+  animation-delay: 1.9s;
+}
+
+@keyframes walkthrough-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes walkthrough-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes walkthrough-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes walkthrough-card-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+@keyframes walkthrough-slide-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes walkthrough-slide-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-18px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes wt-ring-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes wt-stitch-draw {
+  from {
+    stroke-dashoffset: 100;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes wt-soft-pulse {
+  0%,
+  100% {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes wt-speck-twinkle {
+  0%,
+  100% {
+    opacity: 0.16;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes wt-shooting-glide {
+  0% {
+    stroke-dashoffset: 24;
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  58% {
+    stroke-dashoffset: -102;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: -102;
+    opacity: 0;
+  }
+}
+
+@keyframes wt-dash-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes wt-nudge-left {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateX(-2.5px);
+    opacity: 1;
+  }
+}
+
+@keyframes wt-nudge-right {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateX(2.5px);
+    opacity: 1;
+  }
+}
+
+@keyframes wt-march {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+@keyframes wt-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes wt-halo-breathe {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.32;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 0.65;
+  }
+}
+
+@keyframes wt-mote-rise {
+  0%,
+  100% {
+    transform: translateY(4px);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translateY(-5px);
+    opacity: 0.72;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .walkthrough-modal__backdrop,
+  .walkthrough-modal__backdrop--closing,
+  .walkthrough-modal__card,
+  .walkthrough-modal__card--closing,
+  .walkthrough-modal__content--next,
+  .walkthrough-modal__content--prev,
+  .walkthrough-modal__speck,
+  .walkthrough-modal__medallion-ring,
+  .wt-star-outline,
+  .wt-star-core,
+  .wt-twinkle,
+  .wt-shooting-star,
+  .wt-constellation-line,
+  .wt-node,
+  .wt-chevron-left,
+  .wt-chevron-right,
+  .wt-cloth-patch,
+  .wt-swatch,
+  .wt-wave,
+  .wt-halo,
+  .wt-lock-star,
+  .wt-mote {
+    animation: none;
+  }
+
+  .wt-star-outline,
+  .wt-wave {
+    stroke-dashoffset: 0;
+  }
+
+  .walkthrough-modal__dot,
+  .walkthrough-modal__close,
+  .walkthrough-modal__back,
+  .walkthrough-modal__next {
+    transition: none;
+  }
+}

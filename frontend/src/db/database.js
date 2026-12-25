@@ -187,6 +187,116 @@ export async function saveInstallHintDismissed() {
 }
 
 /**
+ * Checks whether the one-time first-run quick walkthrough has been seen.
+ *
+ * @returns {Promise<boolean>}
+ */
+export async function getWalkthroughSeen() {
+  const record = await db.settings.get('walkthroughSeen');
+  return Boolean(record?.value);
+}
+
+/**
+ * Persists dismissal/completion of the one-time first-run quick walkthrough.
+ */
+export async function saveWalkthroughSeen() {
+  await db.settings.put({
+    key: 'walkthroughSeen',
+    value: true,
+  });
+}
+
+/**
+ * Reads friends display preferences for the monthly sky calendar.
+ *
+ * @returns {Promise<{ showOnCalendar: boolean }>}
+ */
+export async function getFriendsDisplaySettings() {
+  const record = await db.settings.get('friendsDisplay');
+  const raw = record?.value;
+  return {
+    showOnCalendar:
+      typeof raw?.showOnCalendar === 'boolean' ? raw.showOnCalendar : true,
+  };
+}
+
+/**
+ * Persists whether friends' stars are displayed on the monthly sky calendar.
+ *
+ * @param {{ showOnCalendar: boolean }} settings
+ */
+export async function saveFriendsDisplaySettings({ showOnCalendar }) {
+  await db.settings.put({
+    key: 'friendsDisplay',
+    value: {
+      showOnCalendar: Boolean(showOnCalendar),
+    },
+  });
+}
+
+/**
+ * Reads the locally stored friend device identity (ECDSA P-256 keypair,
+ * display name, and registered friend code), or null if unset.
+ */
+export async function getFriendIdentity() {
+  const record = await db.settings.get('friendIdentity');
+  return record?.value && typeof record.value === 'object' ? record.value : null;
+}
+
+/**
+ * Persists the local friend device identity in Dexie `settings` (included
+ * automatically in encrypted `.yoinui` backups).
+ */
+export async function saveFriendIdentity(identity) {
+  await db.settings.put({
+    key: 'friendIdentity',
+    value: identity,
+  });
+}
+
+/**
+ * Reads the cached list of paired friends for offline viewing.
+ */
+export async function getCachedFriends() {
+  const record = await db.settings.get('friendsCache');
+  return Array.isArray(record?.value) ? record.value : [];
+}
+
+/**
+ * Persists the latest paired friends list locally.
+ */
+export async function saveCachedFriends(friends) {
+  await db.settings.put({
+    key: 'friendsCache',
+    value: Array.isArray(friends) ? friends : [],
+  });
+}
+
+/**
+ * Reads cached shared friend stars for a given month ('YYYY-MM').
+ */
+export async function getCachedFriendStarsForMonth(monthKey) {
+  const record = await db.settings.get('friendStarsByMonth');
+  const map = record?.value;
+  if (!map || typeof map !== 'object') return [];
+  return Array.isArray(map[monthKey]) ? map[monthKey] : [];
+}
+
+/**
+ * Saves shared friend stars for a given month ('YYYY-MM') in local cache.
+ */
+export async function saveCachedFriendStarsForMonth(monthKey, stars) {
+  const record = await db.settings.get('friendStarsByMonth');
+  const existing =
+    record?.value && typeof record.value === 'object' ? { ...record.value } : {};
+  existing[monthKey] = Array.isArray(stars) ? stars : [];
+  await db.settings.put({
+    key: 'friendStarsByMonth',
+    value: existing,
+  });
+}
+
+/**
  * Reads the user's optional global background animation override, or null when
  * using each cloth's own default motion.
  *
@@ -254,6 +364,7 @@ export async function saveTodayEntry({
   attachments,
   threadId,
   themeId,
+  sharedWithFriends,
   now = new Date(),
 }) {
   const validated = validateEntryPayload({
@@ -310,6 +421,10 @@ export async function saveTodayEntry({
         text: validated.text,
         mediaIds: mediaRecords.map((m) => m.id),
         stitchedTime,
+        sharedWithFriends:
+          typeof sharedWithFriends === 'boolean'
+            ? sharedWithFriends
+            : Boolean(existing?.sharedWithFriends),
         createdAt,
         updatedAt: timestamp,
       };

@@ -13,6 +13,7 @@ export function DayMemoryView({
   dateKey,
   entry,
   media = [],
+  friendStars = [],
   isLoading = false,
   error = null,
   canEdit = false,
@@ -96,24 +97,76 @@ export function DayMemoryView({
               </button>
             ) : null}
           </div>
-        ) : entry ? (
+        ) : entry || friendStars.length > 0 ? (
           <div className="day-memory__body">
-            {entry.text ? <p className="day-memory__text">{entry.text}</p> : null}
+            {entry ? (
+              <>
+                {entry.text ? <p className="day-memory__text">{entry.text}</p> : null}
 
-            {sketchItem || canvasMedia.length > 0 || otherMedia.length > 0 ? (
-              <div className="day-memory__media">
-                {sketchItem || canvasMedia.length > 0 ? (
-                  <ScrapbookCanvasView
-                    photos={canvasMedia}
-                    sketchItem={sketchItem}
-                    strokes={sketchItem?.meta?.strokes}
-                    stickers={sketchItem?.meta?.stickers}
-                  />
+                {sketchItem || canvasMedia.length > 0 || otherMedia.length > 0 ? (
+                  <div className="day-memory__media">
+                    {sketchItem || canvasMedia.length > 0 ? (
+                      <ScrapbookCanvasView
+                        photos={canvasMedia}
+                        sketchItem={sketchItem}
+                        strokes={sketchItem?.meta?.strokes}
+                        stickers={sketchItem?.meta?.stickers}
+                      />
+                    ) : null}
+                    {otherMedia.map((item) => (
+                      <MediaAttachment key={item.id} item={item} />
+                    ))}
+                  </div>
                 ) : null}
-                {otherMedia.map((item) => (
-                  <MediaAttachment key={item.id} item={item} />
-                ))}
-              </div>
+              </>
+            ) : null}
+
+            {friendStars.length > 0 ? (
+              <section
+                className={
+                  entry
+                    ? 'day-memory__friends day-memory__friends--divided'
+                    : 'day-memory__friends'
+                }
+                aria-label="From your circle"
+              >
+                <h3 className="day-memory__friends-heading">From your circle</h3>
+                <ul className="day-memory__friends-list">
+                  {friendStars.map((friendStar) => {
+                    const fTime = formatStitchTime(
+                      friendStar.stitchedTime,
+                      friendStar.updatedAt,
+                    );
+                    return (
+                      <li
+                        key={`${friendStar.deviceId}-${friendStar.dateKey}`}
+                        className="day-memory__friend-card"
+                      >
+                        <div className="day-memory__friend-head">
+                          <StitchedStar
+                            seed={friendStar.seed || getStarSeed(friendStar.deviceId)}
+                            variant="saved"
+                            threadId={friendStar.threadId}
+                            size={28}
+                            interactive={false}
+                          />
+                          <div className="day-memory__friend-meta">
+                            <span className="day-memory__friend-name">
+                              {friendStar.displayName}
+                            </span>
+                            {fTime ? (
+                              <span className="day-memory__friend-time">
+                                stitched at {fTime}
+                              </span>
+                            ) : null}
+                          </div>
+                        </div>
+                        <p className="day-memory__friend-text">{friendStar.text}</p>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
             ) : null}
           </div>
         ) : (

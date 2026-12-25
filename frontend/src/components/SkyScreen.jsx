@@ -1,11 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  getCachedFriendStarsForMonth,
   getEntryWithMedia,
+  getFriendIdentity,
+  getFriendsDisplaySettings,
   getMonthEntries,
   getSwipeHintDismissed,
   loadDraft,
   saveSwipeHintDismissed,
 } from '../db/database.js';
+import { fetchMonthFriendStars } from '../lib/friendsClient.js';
 import {
   getMondayColumnIndex,
   getMonthCalendarLayout,
@@ -36,6 +40,30 @@ const DayMemoryView = lazy(() =>
 const SettingsSheet = lazy(() =>
   import('./SettingsSheet.jsx').then((mod) => ({ default: mod.SettingsSheet })),
 );
+const FriendsSheet = lazy(() =>
+  import('./FriendsSheet.jsx').then((mod) => ({ default: mod.FriendsSheet })),
+);
+
+function FriendsIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  );
+}
 
 function ChevronLeftIcon() {
   return (
@@ -97,6 +125,7 @@ function MonthSheet({
   interactive,
   today,
   todaySeed,
+  friendStarsByDay,
   combinedError,
   isLoading,
   showLoadingHint,
@@ -220,6 +249,7 @@ function MonthSheet({
             }
 
             const entry = entryMap.get(cell.day);
+            const dayFriendStars = friendStarsByDay?.get(cell.day) ?? [];
             const isTodayUnstitching =
               interactive &&
               sheetData.isCurrentMonth &&
@@ -232,7 +262,7 @@ function MonthSheet({
               !sheetData.todayEntry &&
               !isTodayUnstitching;
 
-            if (!entry && !isTodayUnsaved && !isTodayUnstitching) {
+            if (!entry && !isTodayUnsaved && !isTodayUnstitching && dayFriendStars.length === 0) {
               return (
                 <div key={cell.key} className="sky-screen__cal-cell" aria-hidden="true" />
               );
@@ -243,6 +273,7 @@ function MonthSheet({
             const entryOrder = entryOrderByDay.get(cell.day) ?? 0;
             const shouldAnimateInitial =
               interactive && initialLoadStitching && !(isTodayStar && justStitched);
+            const friendDotCount = Math.min(dayFriendStars.length, 3);
 
             return (
               <div key={cell.key} className="sky-screen__cal-cell">
@@ -280,12 +311,16 @@ function MonthSheet({
                         shouldAnimateInitial ? Math.min(entryOrder * 100, 1200) : 0
                       }
                       interactive={interactive}
-                      label={`${parts.displayDate}. Open stitched memory.`}
+                      label={
+                        dayFriendStars.length > 0
+                          ? `${parts.displayDate}. Open stitched memory and ${dayFriendStars.length} shared ${dayFriendStars.length === 1 ? 'star' : 'stars'} from friends.`
+                          : `${parts.displayDate}. Open stitched memory.`
+                      }
                       onPress={
                         interactive ? () => onLoadMemory(entry.dateKey) : undefined
                       }
                     />
-                  ) : (
+                  ) : isTodayUnsaved ? (
                     <StitchedStar
                       seed={todaySeed}
                       variant="today-empty"
@@ -296,7 +331,33 @@ function MonthSheet({
                       label={`Today's star, ${today.displayDate}, not yet stitched. What's today's star?`}
                       onPress={interactive ? onOpenComposerForToday : undefined}
                     />
+                  ) : (
+                    <button
+                      type="button"
+                      className="sky-screen__friend-only-btn"
+                      aria-label={`${parts.displayDate}. Read ${dayFriendStars.length} shared ${dayFriendStars.length === 1 ? 'star' : 'stars'} from friends.`}
+                      onClick={
+                        interactive ? () => onLoadMemory(cell.dateKey) : undefined
+                      }
+                    >
+                      <span className="sky-screen__friend-only-day" aria-hidden="true">
+                        {cell.day}
+                      </span>
+                      <span className="sky-screen__friend-only-dots" aria-hidden="true">
+                        {Array.from({ length: friendDotCount }).map((_, idx) => (
+                          <span key={idx} className="sky-screen__friend-dot" />
+                        ))}
+                      </span>
+                    </button>
                   )}
+
+                  {(entry || isTodayUnsaved) && friendDotCount > 0 ? (
+                    <span className="sky-screen__friend-dots" aria-hidden="true">
+                      {Array.from({ length: friendDotCount }).map((_, idx) => (
+                        <span key={idx} className="sky-screen__friend-dot" />
+                      ))}
+                    </span>
+                  ) : null}
                 </div>
               </div>
             );
@@ -318,6 +379,7 @@ export function SkyScreen({
   viewedMonthKey,
   onSelectMonth,
   onReturnToToday,
+  onReplayWalkthrough,
 }) {
   const {
     theme,
@@ -343,6 +405,10 @@ export function SkyScreen({
   const [unstitchingToday, setUnstitchingToday] = useState(null);
   const [showLoadingHint, setShowLoadingHint] = useState(false);
   const [showSwipeHint, setShowSwipeHint] = useState(false);
+  const [showFriendsOnCalendar, setShowFriendsOnCalendar] = useState(true);
+  const [friendIdentity, setFriendIdentity] = useState(null);
+  const [monthFriendStars, setMonthFriendStars] = useState([]);
+  const [friendsReloadNonce, setFriendsReloadNonce] = useState(0);
   const [hasDevSamples, setHasDevSamples] = useState(false);
   const [devBusy, setDevBusy] = useState(false);
   const [pageTransition, setPageTransition] = useState(null);
@@ -531,10 +597,73 @@ export function SkyScreen({
         }
       })
       .catch(() => {});
+    getFriendsDisplaySettings()
+      .then((prefs) => {
+        if (!cancelled) {
+          setShowFriendsOnCalendar(prefs.showOnCalendar);
+        }
+      })
+      .catch(() => {});
+    getFriendIdentity()
+      .then((id) => {
+        if (!cancelled) {
+          setFriendIdentity(id);
+        }
+      })
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadFriendStars() {
+      if (!friendIdentity?.registered) {
+        if (!cancelled) setMonthFriendStars([]);
+        return;
+      }
+      try {
+        const cached = await getCachedFriendStarsForMonth(viewedMonthKey);
+        if (!cancelled) {
+          setMonthFriendStars(cached);
+        }
+      } catch {
+        // Keep prior friend stars cleanly
+      }
+      if (!showFriendsOnCalendar) return;
+      try {
+        const result = await fetchMonthFriendStars(viewedMonthKey);
+        if (!cancelled) {
+          setMonthFriendStars(result.stars);
+        }
+      } catch {
+        // Stay quiet when offline or unconfigured
+      }
+    }
+
+    loadFriendStars();
+    return () => {
+      cancelled = true;
+    };
+  }, [friendIdentity?.registered, friendsReloadNonce, showFriendsOnCalendar, viewedMonthKey]);
+
+  const friendStarsByDay = useMemo(() => {
+    const map = new Map();
+    if (!showFriendsOnCalendar) return map;
+    for (const star of monthFriendStars) {
+      if (!star || typeof star.day !== 'number') continue;
+      if (!map.has(star.day)) map.set(star.day, []);
+      map.get(star.day).push(star);
+    }
+    return map;
+  }, [monthFriendStars, showFriendsOnCalendar]);
+
+  const selectedDateFriendStars = useMemo(() => {
+    if (!selectedDateKey) return [];
+    return monthFriendStars.filter((star) => star.dateKey === selectedDateKey);
+  }, [monthFriendStars, selectedDateKey]);
 
   const dismissSwipeHint = useCallback(() => {
     uiSounds.playTap();
@@ -751,6 +880,13 @@ export function SkyScreen({
 
   const handleBackupRestored = useCallback(() => {
     retryTheme();
+    getFriendsDisplaySettings()
+      .then((prefs) => setShowFriendsOnCalendar(prefs.showOnCalendar))
+      .catch(() => {});
+    getFriendIdentity()
+      .then((id) => setFriendIdentity(id))
+      .catch(() => {});
+    setFriendsReloadNonce((n) => n + 1);
     prefetchedMonthRef.current = null;
     setReloadNonce((n) => n + 1);
   }, [retryTheme]);
@@ -797,9 +933,24 @@ export function SkyScreen({
       : 'sky-screen__page sky-screen__page--outgoing sky-screen__page--exit-left';
 
   return (
-    <div className="sky-screen">
+    <div
+      className="sky-screen"
+      data-friends-sky={showFriendsOnCalendar ? 'shown' : 'hidden'}
+    >
       <div className="sky-screen__frame">
         <div className="sky-screen__top-actions">
+          <button
+            type="button"
+            className="sky-screen__nav-btn"
+            aria-label="Friends"
+            title="Friends"
+            onClick={() => {
+              uiSounds.playTap();
+              setActiveSheet('friends');
+            }}
+          >
+            <FriendsIcon />
+          </button>
           <button
             type="button"
             className="sky-screen__nav-btn"
@@ -858,6 +1009,7 @@ export function SkyScreen({
                 interactive={false}
                 today={today}
                 todaySeed={todaySeed}
+                friendStarsByDay={null}
                 combinedError={null}
                 isLoading={false}
                 showLoadingHint={false}
@@ -878,6 +1030,7 @@ export function SkyScreen({
               interactive
               today={today}
               todaySeed={todaySeed}
+              friendStarsByDay={friendStarsByDay}
               combinedError={combinedError}
               isLoading={isLoading}
               showLoadingHint={showLoadingHint}
@@ -993,6 +1146,7 @@ export function SkyScreen({
             today={today}
             initialEntry={selectedMemory?.entry ?? todayEntry}
             initialMedia={selectedMemory?.media ?? []}
+            canShareWithFriends={Boolean(friendIdentity?.registered)}
             onSaved={handleStarSaved}
             onCleared={handleStarCleared}
             onClose={handleCloseComposer}
@@ -1004,6 +1158,7 @@ export function SkyScreen({
             dateKey={selectedDateKey}
             entry={selectedMemory?.entry ?? null}
             media={selectedMemory?.media ?? []}
+            friendStars={selectedDateFriendStars}
             isLoading={memoryLoading}
             error={memoryError}
             canEdit={canWriteKeepsakeDate(selectedDateKey)}
@@ -1013,9 +1168,24 @@ export function SkyScreen({
           />
         ) : null}
 
+        {activeSheet === 'friends' ? (
+          <FriendsSheet
+            showFriendsOnCalendar={showFriendsOnCalendar}
+            onFriendsDisplayChange={setShowFriendsOnCalendar}
+            onCircleUpdated={(updatedIdentity) => {
+              if (updatedIdentity) setFriendIdentity(updatedIdentity);
+              setFriendsReloadNonce((n) => n + 1);
+            }}
+            onClose={() => setActiveSheet(null)}
+          />
+        ) : null}
+
         {activeSheet === 'settings' ? (
           <SettingsSheet
             viewedDisplayMonth={monthMeta.displayMonth}
+            onFriendsDisplayChange={setShowFriendsOnCalendar}
+            onOpenFriends={() => setActiveSheet('friends')}
+            onReplayWalkthrough={onReplayWalkthrough}
             onRestored={handleBackupRestored}
             onClose={() => setActiveSheet(null)}
           />

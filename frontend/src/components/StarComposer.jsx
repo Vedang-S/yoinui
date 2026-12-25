@@ -7,6 +7,11 @@ import {
   saveTextDraftSync,
   saveTodayEntry,
 } from '../db/database.js';
+import {
+  publishSharedStar,
+  unshareSharedStar,
+} from '../lib/friendsClient.js';
+import { getLocalTimeString } from '../lib/keepsakeDate.js';
 import { createCanvasPhotoLayout } from '../lib/mediaLayout.js';
 import {
   createMediaId,
@@ -153,6 +158,7 @@ export function StarComposer({
   today,
   initialEntry = null,
   initialMedia = [],
+  canShareWithFriends = false,
   onSaved,
   onCleared,
   onClose,
@@ -178,6 +184,9 @@ export function StarComposer({
     initialMedia.some(isCanvasMedia) ? 'arrange' : 'draw',
   );
   const [selectedPhotoId, setSelectedPhotoId] = useState(null);
+  const [shareWithFriends, setShareWithFriends] = useState(
+    Boolean(initialEntry?.sharedWithFriends),
+  );
   const [isSaving, setIsSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
@@ -509,11 +518,19 @@ export function StarComposer({
 
     try {
       if (willUnstitch) {
+        const wasShared = Boolean(initialEntry?.sharedWithFriends);
         await clearTodayEntry(today.dateKey);
+        if (wasShared && canShareWithFriends) {
+          unshareSharedStar(today.dateKey).catch(() => {});
+        }
         uiSounds.playUnstitch();
         onCleared?.();
         return;
       }
+
+      const trimmedText = text.trim();
+      const shouldShare = Boolean(canShareWithFriends && shareWithFriends && trimmedText);
+      const wasShared = Boolean(initialEntry?.sharedWithFriends);
 
       const saved = await saveTodayEntry({
         dateKey: today.dateKey,
@@ -524,7 +541,21 @@ export function StarComposer({
         attachments,
         threadId,
         themeId: theme.id,
+        sharedWithFriends: shouldShare,
       });
+
+      if (shouldShare) {
+        publishSharedStar({
+          dateKey: today.dateKey,
+          text: trimmedText,
+          threadId,
+          stitchedTime: saved.entry?.stitchedTime ?? getLocalTimeString(),
+          seed: starSeed,
+        }).catch(() => {});
+      } else if (wasShared && canShareWithFriends) {
+        unshareSharedStar(today.dateKey).catch(() => {});
+      }
+
       uiSounds.playStitchComplete();
       onSaved(saved);
     } catch (err) {
@@ -725,6 +756,37 @@ export function StarComposer({
                 onRemove={handleRemoveAttachment}
               />
             ))}
+          </div>
+        ) : null}
+
+        {canShareWithFriends && !willUnstitch ? (
+          <div className="star-composer__share-row">
+            <div className="star-composer__share-copy">
+              <span className="star-composer__share-title">Share with friends</span>
+              <p className="star-composer__share-note">
+                {text.trim()
+                  ? 'Shares your line of text with paired friends. Photos, clips, voice, and sketches stay on your device.'
+                  : 'Add a short line of text to share this star with friends.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(shareWithFriends && text.trim())}
+              aria-label="Share with friends"
+              disabled={!text.trim() || isSaving}
+              className={
+                shareWithFriends && text.trim()
+                  ? 'star-composer__share-switch star-composer__share-switch--on'
+                  : 'star-composer__share-switch'
+              }
+              onClick={() => {
+                uiSounds.playTap();
+                setShareWithFriends((prev) => !prev);
+              }}
+            >
+              <span className="star-composer__share-knob" aria-hidden="true" />
+            </button>
           </div>
         ) : null}
 
