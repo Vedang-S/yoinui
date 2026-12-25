@@ -1,4 +1,10 @@
+import {
+  normalizeScrapbookStickers,
+  normalizeScrapbookStrokes,
+} from '../src/lib/stickers.js';
+
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const MAX_SHARED_SKETCH_BYTES = 65536;
 
 const MONTH_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 const DATE_KEY_RE = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -99,15 +105,30 @@ export function validateShareStarPayload(body) {
   const monthKey = dateKey.slice(0, 7);
   const day = Number(dateKey.slice(8, 10));
 
-  if (typeof body.text !== 'string') {
-    throw new Error('Write a short line of text to share this star.');
-  }
-  const text = body.text.trim();
-  if (!text) {
-    throw new Error('Write a short line of text to share this star.');
-  }
+  const text = typeof body.text === 'string' ? body.text.trim() : '';
   if (text.length > 1000) {
     throw new Error('Shared stars can be up to 1,000 characters.');
+  }
+
+  let sketch = null;
+  if (body.sketch && typeof body.sketch === 'object') {
+    if (JSON.stringify(body.sketch).length > MAX_SHARED_SKETCH_BYTES) {
+      throw new Error('Scrapbook drawing is too large to share.');
+    }
+    const strokes = normalizeScrapbookStrokes(body.sketch.strokes);
+    const stickers = normalizeScrapbookStickers(body.sketch.stickers);
+    if (strokes.length > 0 || stickers.length > 0) {
+      sketch = { strokes, stickers };
+      if (JSON.stringify(sketch).length > MAX_SHARED_SKETCH_BYTES) {
+        throw new Error('Scrapbook drawing is too large to share.');
+      }
+    }
+  }
+
+  if (!text && !sketch) {
+    throw new Error(
+      'Add a line of text, drawing, or sticker to share this star.',
+    );
   }
 
   const threadId =
@@ -131,5 +152,6 @@ export function validateShareStarPayload(body) {
     threadId,
     text,
     stitchedTime,
+    sketch,
   };
 }

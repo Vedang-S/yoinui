@@ -3,6 +3,7 @@ import {
   exportAllKeepsakeData,
   getKeepsakeSummary,
   restoreKeepsakeData,
+  saveLastBackupAt,
 } from '../db/database.js';
 import {
   decryptKeepsakeEnvelope,
@@ -116,6 +117,7 @@ export function BackupPanels({
         filename,
         'application/json',
       );
+      saveLastBackupAt().catch(() => {});
 
       setPassphrase('');
       setConfirmPassphrase('');

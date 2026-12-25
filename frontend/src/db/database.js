@@ -283,6 +283,118 @@ export async function getCachedFriendStarsForMonth(monthKey) {
 }
 
 /**
+ * Persists the timestamp (ms) of the last completed encrypted backup.
+ *
+ * @param {number} [timestamp]
+ */
+export async function saveLastBackupAt(timestamp = Date.now()) {
+  await db.settings.put({
+    key: 'lastBackupAt',
+    value: Number(timestamp),
+  });
+}
+
+/**
+ * Reads the timestamp (ms) of the last completed encrypted backup, or null.
+ *
+ * @returns {Promise<number | null>}
+ */
+export async function getLastBackupAt() {
+  const record = await db.settings.get('lastBackupAt');
+  return typeof record?.value === 'number' && Number.isFinite(record.value)
+    ? record.value
+    : null;
+}
+
+/**
+ * Toggles a saved star as its month's single "kept close" favourite star.
+ * Clears any previous favourite in the same month inside one transaction.
+ *
+ * @param {string} monthKey
+ * @param {string} dateKey
+ * @returns {Promise<{ favourite: boolean }>}
+ */
+export async function toggleMonthFavouriteStar(monthKey, dateKey) {
+  return db.transaction('rw', db.entries, async () => {
+    const target = await db.entries.get(dateKey);
+    if (!target) return { favourite: false };
+
+    const nextFavourite = !target.favourite;
+    const monthRows = await db.entries.where('monthKey').equals(monthKey).toArray();
+
+    for (const row of monthRows) {
+      if (row.dateKey === dateKey) {
+        await db.entries.put({ ...row, favourite: nextFavourite });
+      } else if (nextFavourite && row.favourite) {
+        await db.entries.put({ ...row, favourite: false });
+      }
+    }
+
+    return { favourite: nextFavourite };
+  });
+}
+
+/**
+ * Unties the ribbon on a sealed entry so its text and media open immediately.
+ *
+ * @param {string} dateKey
+ */
+export async function unsealEntry(dateKey) {
+  const existing = await db.entries.get(dateKey);
+  if (!existing) return null;
+  const updated = { ...existing, sealedUntil: null };
+  await db.entries.put(updated);
+  return updated;
+}
+
+/**
+ * Loads a lightweight snapshot for the personal Keepsake Drawer without
+ * retaining binary media blobs in memory.
+ */
+export async function getKeepsakeDrawerSnapshot() {
+  return db.transaction(
+    'r',
+    db.entries,
+    db.months,
+    db.media,
+    db.settings,
+    async () => {
+      const [entries, months, backupRecord] = await Promise.all([
+        db.entries.toArray(),
+        db.months.toArray(),
+        db.settings.get('lastBackupAt'),
+      ]);
+
+      const mediaSummaryByDate = {};
+      await db.media.each((item) => {
+        const key = item?.entryDateKey;
+        if (!key) return;
+        if (!mediaSummaryByDate[key]) {
+          mediaSummaryByDate[key] = {
+            hasPhoto: false,
+            hasVideo: false,
+            hasVoice: false,
+            hasSketch: false,
+          };
+        }
+        if (item.type === 'photo') mediaSummaryByDate[key].hasPhoto = true;
+        else if (item.type === 'video') mediaSummaryByDate[key].hasVideo = true;
+        else if (item.type === 'voice') mediaSummaryByDate[key].hasVoice = true;
+        else if (item.type === 'sketch') mediaSummaryByDate[key].hasSketch = true;
+      });
+
+      const lastBackupAt =
+        typeof backupRecord?.value === 'number' &&
+        Number.isFinite(backupRecord.value)
+          ? backupRecord.value
+          : null;
+
+      return { entries, months, mediaSummaryByDate, lastBackupAt };
+    },
+  );
+}
+
+/**
  * Saves shared friend stars for a given month ('YYYY-MM') in local cache.
  */
 export async function saveCachedFriendStarsForMonth(monthKey, stars) {
@@ -365,6 +477,7 @@ export async function saveTodayEntry({
   threadId,
   themeId,
   sharedWithFriends,
+  sealedUntil,
   now = new Date(),
 }) {
   const validated = validateEntryPayload({
@@ -425,6 +538,12 @@ export async function saveTodayEntry({
           typeof sharedWithFriends === 'boolean'
             ? sharedWithFriends
             : Boolean(existing?.sharedWithFriends),
+        sealedUntil:
+          typeof sealedUntil === 'string' && sealedUntil.trim()
+            ? sealedUntil.trim()
+            : sealedUntil === null
+              ? null
+              : (existing?.sealedUntil ?? null),
         createdAt,
         updatedAt: timestamp,
       };

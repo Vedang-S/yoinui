@@ -13,6 +13,49 @@
   gap: 12px;
 }
 
+.day-memory__topbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.day-memory__fav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--thread-soft);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color var(--motion-subtle) ease-out,
+    transform var(--motion-subtle) ease-out;
+}
+
+.day-memory__fav-btn:hover,
+.day-memory__fav-btn--active {
+  color: var(--thread-gold);
+}
+
+.day-memory__fav-btn:active {
+  transform: scale(0.92);
+}
+
+.day-memory__from-badge {
+  padding: 6px 12px;
+  border: 1px dashed color-mix(in srgb, var(--thread-gold) 48%, transparent);
+  border-radius: 999px;
+  background-color: var(--cloth-light);
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  color: var(--thread-gold);
+}
+
 .day-memory__action {
   display: inline-flex;
   flex-direction: column;
@@ -163,16 +206,115 @@
   background-color: var(--cloth-light);
 }
 
+.day-memory__friend-card--btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    border-color var(--motion-subtle) ease-out,
+    transform var(--motion-subtle) ease-out;
+}
+
+.day-memory__friend-card--btn:hover {
+  border-color: var(--thread-gold);
+}
+
+.day-memory__friend-card--btn:active {
+  transform: scale(0.985);
+}
+
 .day-memory__friend-head {
   display: flex;
   align-items: center;
   gap: 10px;
+  width: 100%;
 }
 
 .day-memory__friend-meta {
   display: flex;
   flex-direction: column;
   gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.day-memory__friend-open {
+  flex-shrink: 0;
+  font-family: var(--font-ui);
+  font-size: 0.84rem;
+  color: var(--thread-gold);
+}
+
+.day-memory__friend-cue {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.84rem;
+  color: var(--thread-gold);
+}
+
+.day-memory__friend-text--clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.day-memory__sealed-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: 24px 18px;
+  border: 1px dashed color-mix(in srgb, var(--thread-gold) 52%, transparent);
+  border-radius: 16px;
+  background-color: var(--cloth-light);
+}
+
+.day-memory__sealed-icon {
+  color: var(--thread-gold);
+}
+
+.day-memory__sealed-title {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.95rem;
+  font-weight: 400;
+  line-height: 1.05;
+  color: var(--thread);
+}
+
+.day-memory__sealed-note {
+  margin: 0;
+  max-width: 28ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.96rem;
+  color: var(--thread-soft);
+}
+
+.day-memory__unseal-btn {
+  margin-top: 6px;
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 1px dashed var(--thread-gold);
+  border-radius: 999px;
+  background-color: var(--cloth);
+  color: var(--thread-gold);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .day-memory__fav-btn,
+  .day-memory__friend-card--btn,
+  .day-memory__action {
+    transition: none;
+  }
 }
 
 .day-memory__friend-name {

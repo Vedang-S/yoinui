@@ -73,6 +73,9 @@ export function StitchedStar({
   size = 58,
   dayLabel,
   labelAnchor = 'bottom',
+  friendCompanion = null,
+  friendSolo = false,
+  sealed = false,
   animateStitch = false,
   animateUnstitch = false,
   stitchDelayMs = 0,
@@ -95,8 +98,9 @@ export function StitchedStar({
         ? dayShape.saved
         : dayShape.emptyToday;
 
+  const isStitchedVariant = variant === 'saved' || variant === 'favourite';
   const customThreadColor =
-    variant === 'saved' && threadId ? resolveThreadColor(theme, threadId) : null;
+    isStitchedVariant && threadId ? resolveThreadColor(theme, threadId) : null;
 
   const strokeColor =
     customThreadColor ?? (colors[styleSpec.strokeToken] ?? colors.threadGold);
@@ -104,16 +108,29 @@ export function StitchedStar({
     styleSpec.fill !== 'none'
       ? (customThreadColor ?? (colors[styleSpec.fillToken] ?? strokeColor))
       : undefined;
-  const strokeWidth = styleSpec.strokeWidth ?? 1.75;
+  const strokeWidth =
+    variant === 'favourite' ? (styleSpec.strokeWidth ?? 1.9) : (styleSpec.strokeWidth ?? 1.75);
   const dashArray = styleSpec.dashArray ?? undefined;
   const jitter = dayShape.jitter ?? 0.14;
   const guideColor = colors[dayShape.emptyToday?.strokeToken] ?? colors.threadGold;
   const guideWidth = dayShape.emptyToday?.strokeWidth ?? 1.75;
   const guideDash = dayShape.emptyToday?.dashArray ?? '5 4';
 
-  const needsGuide = (animateStitch || animateUnstitch) && variant === 'saved';
+  const needsGuide = (animateStitch || animateUnstitch) && isStitchedVariant;
+  const companionSeed = friendCompanion?.seed ?? null;
+  const companionCount = friendCompanion?.count ?? 0;
+  const companionColor = friendCompanion
+    ? (resolveThreadColor(theme, friendCompanion.threadId) ?? colors.threadGold)
+    : null;
 
-  const { outlinePaths, fillSketchPaths, solidFillPaths, guidePaths } = useMemo(() => {
+  const {
+    outlinePaths,
+    fillSketchPaths,
+    solidFillPaths,
+    guidePaths,
+    favEchoPaths,
+    companionPaths,
+  } = useMemo(() => {
     const generator = rough.generator();
     const vertices = buildStarVertices(
       dayShape.points ?? 5,
@@ -128,8 +145,8 @@ export function StitchedStar({
       strokeWidth,
       fill: fillColor,
       fillStyle: styleSpec.fillStyle,
-      hachureGap: 4.5,
-      fillWeight: 1.15,
+      hachureGap: variant === 'favourite' ? 3.8 : 4.5,
+      fillWeight: variant === 'favourite' ? 1.3 : 1.15,
     });
 
     const outlines = [];
@@ -158,13 +175,54 @@ export function StitchedStar({
         )
       : [];
 
+    const echoes =
+      variant === 'favourite'
+        ? generator.toPaths(
+            generator.polygon(vertices, {
+              ...dayShape.rough,
+              seed: seed + 19,
+              stroke: colors.threadGold,
+              strokeWidth: 1.05,
+              disableMultiStroke: true,
+            }),
+          )
+        : [];
+
+    let companions = [];
+    if (companionSeed !== null && companionColor) {
+      const cVerts = buildStarVertices(
+        dayShape.points ?? 5,
+        dayShape.innerRatio ?? 0.43,
+        jitter,
+        companionSeed,
+      );
+      companions = generator.toPaths(
+        generator.polygon(cVerts, {
+          ...dayShape.rough,
+          seed: companionSeed,
+          stroke: companionColor,
+          strokeWidth: 2.1,
+          fill: companionColor,
+          fillStyle: 'hachure',
+          hachureGap: 6,
+          fillWeight: 1.25,
+          disableMultiStroke: true,
+        }),
+      );
+    }
+
     return {
       outlinePaths: outlines,
       fillSketchPaths: sketches,
       solidFillPaths: solids,
       guidePaths: guides,
+      favEchoPaths: echoes,
+      companionPaths: companions,
     };
   }, [
+    colors.threadGold,
+    companionColor,
+    companionSeed,
     dayShape.innerRatio,
     dayShape.points,
     dayShape.rough,
@@ -177,10 +235,11 @@ export function StitchedStar({
     strokeColor,
     strokeWidth,
     styleSpec.fillStyle,
+    variant,
   ]);
 
   useLayoutEffect(() => {
-    if ((!animateStitch && !animateUnstitch) || variant !== 'saved') return undefined;
+    if ((!animateStitch && !animateUnstitch) || !isStitchedVariant) return undefined;
     const svg = svgRef.current;
     if (!svg) return undefined;
 
@@ -369,7 +428,7 @@ export function StitchedStar({
         guideEl.style.opacity = '';
       }
     };
-  }, [animateStitch, animateUnstitch, fillSketchPaths, outlinePaths, stitchDelayMs, variant]);
+  }, [animateStitch, animateUnstitch, fillSketchPaths, isStitchedVariant, outlinePaths, stitchDelayMs]);
 
   const svgElement = (
     <svg
@@ -381,6 +440,77 @@ export function StitchedStar({
       aria-hidden="true"
       focusable="false"
     >
+      {companionPaths.length > 0 ? (
+        <g className="stitched-star__companion">
+          <g transform="translate(49 17) rotate(16) scale(0.54) translate(-34 -34)">
+            {companionPaths.map((info, index) => (
+              <path
+                key={`comp-${index}`}
+                d={info.d}
+                stroke={info.stroke || companionColor}
+                strokeWidth={info.strokeWidth || 2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+            ))}
+          </g>
+          {companionCount > 1 ? (
+            <circle
+              cx="60"
+              cy="9"
+              r="2.1"
+              fill={companionColor}
+              className="stitched-star__companion-extra"
+            />
+          ) : null}
+        </g>
+      ) : null}
+
+      {favEchoPaths.length > 0 && !sealed ? (
+        <g className="stitched-star__fav-echo">
+          <g transform="translate(34 34) scale(1.18) translate(-34 -34)">
+            {favEchoPaths.map((info, index) => (
+              <path
+                key={`echo-${index}`}
+                d={info.d}
+                stroke={info.stroke || colors.threadGold}
+                strokeWidth={info.strokeWidth || 1.05}
+                strokeDasharray="3.5 3.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+            ))}
+          </g>
+        </g>
+      ) : null}
+
+      {variant === 'favourite' && !sealed ? (
+        <g className="stitched-star__sparks">
+          <path
+            className="stitched-star__spark stitched-star__spark--1"
+            d="M11 8 L12.2 12 L16.2 13.2 L12.2 14.4 L11 18.4 L9.8 14.4 L5.8 13.2 L9.8 12 Z"
+            fill={colors.threadGold}
+          />
+          <path
+            className="stitched-star__spark stitched-star__spark--2"
+            d="M55 9 L56 12.2 L59.2 13.2 L56 14.2 L55 17.4 L54 14.2 L50.8 13.2 L54 12.2 Z"
+            fill={colors.thread}
+          />
+          <path
+            className="stitched-star__spark stitched-star__spark--3"
+            d="M56 48 L57 50.8 L59.8 51.8 L57 52.8 L56 55.6 L55 52.8 L52.2 51.8 L55 50.8 Z"
+            fill={colors.threadGold}
+          />
+          <path
+            className="stitched-star__spark stitched-star__spark--4"
+            d="M12 49 L12.8 51.2 L15 52 L12.8 52.8 L12 55 L11.2 52.8 L9 52 L11.2 51.2 Z"
+            fill={colors.thread}
+          />
+        </g>
+      ) : null}
+
       {guidePaths.length > 0 ? (
         <g ref={guideGroupRef}>
           {guidePaths.map((info, index) => (
@@ -399,16 +529,22 @@ export function StitchedStar({
       ) : null}
 
       {solidFillPaths.map((d, index) => (
-        <path key={`solid-${index}`} d={d} fill={fillColor} stroke="none" />
+        <path
+          key={`solid-${index}`}
+          d={d}
+          fill={fillColor}
+          opacity={sealed ? 0.72 : undefined}
+          stroke="none"
+        />
       ))}
 
-      <g ref={fillGroupRef}>
+      <g ref={fillGroupRef} opacity={sealed ? 0.72 : undefined}>
         {fillSketchPaths.map((d, index) => (
           <path
             key={`sketch-${index}`}
             d={d}
             stroke={fillColor || strokeColor}
-            strokeWidth={1.15}
+            strokeWidth={variant === 'favourite' ? 1.3 : 1.15}
             strokeLinecap="round"
             strokeLinejoin="round"
             fill="none"
@@ -430,12 +566,125 @@ export function StitchedStar({
           />
         ))}
       </g>
+
+      {variant === 'favourite' && !sealed ? (
+        <circle
+          cx="34"
+          cy="34"
+          r="2.6"
+          fill={colors.cloth}
+          stroke={colors.threadGold}
+          strokeWidth="1.4"
+          className="stitched-star__fav-knot"
+        />
+      ) : null}
+
+      {sealed ? (
+        <g className="stitched-star__seal-ribbon">
+          {/* Wrapped cloth ribbon band cinched across the star waist */}
+          <path
+            d="M17 42 Q34 31 51 22"
+            stroke={colors.cloth}
+            strokeWidth="7.4"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M17 42 Q34 31 51 22"
+            stroke={colors.threadGold}
+            strokeWidth="5"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M19 40.8 Q34 31 49 23.2"
+            stroke={colors.cloth}
+            strokeWidth="0.9"
+            strokeDasharray="2.5 2.5"
+            strokeLinecap="round"
+            fill="none"
+            opacity="0.55"
+          />
+
+          {/* Flowing swallowtail ribbon tails */}
+          <g className="stitched-star__ribbon-tails">
+            <path
+              d="M39 29 C36 37 33 44 29 53 L32.5 51 L34.5 54 C38 45 40 38 41.5 30 Z"
+              fill={colors.threadGold}
+              stroke={colors.cloth}
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M42.5 28.5 C46 35.5 49 42.5 53 49.5 L49 48.5 L47.5 52 C44 45 42 37.5 40.5 30 Z"
+              fill={colors.threadGold}
+              stroke={colors.cloth}
+              strokeWidth="1.2"
+              strokeLinejoin="round"
+            />
+          </g>
+
+          {/* Sculpted folded bow loops */}
+          <path
+            d="M41 27 C34 19 25 21 27 28 C28.5 32.5 35.5 30.5 41 27 Z"
+            fill={colors.threadGold}
+            stroke={colors.cloth}
+            strokeWidth="1.25"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M31.5 26.2 C34 25.5 36.5 26 38.5 27"
+            stroke={colors.cloth}
+            strokeWidth="0.95"
+            strokeLinecap="round"
+            fill="none"
+            opacity="0.6"
+          />
+          <path
+            d="M41 27 C46 17 55.5 18.5 54.5 25.5 C53.5 30.5 46.5 29.5 41 27 Z"
+            fill={colors.threadGold}
+            stroke={colors.cloth}
+            strokeWidth="1.25"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M50.5 23.6 C48 24.4 45.5 25.5 43.2 26.6"
+            stroke={colors.cloth}
+            strokeWidth="0.95"
+            strokeLinecap="round"
+            fill="none"
+            opacity="0.6"
+          />
+
+          {/* Snug centre knot */}
+          <rect
+            x="38"
+            y="24"
+            width="6.4"
+            height="6.4"
+            rx="2.2"
+            transform="rotate(-14 41.2 27.2)"
+            fill={colors.threadGold}
+            stroke={colors.cloth}
+            strokeWidth="1.25"
+          />
+        </g>
+      ) : null}
     </svg>
   );
 
+  const rootClasses = [
+    'stitched-star',
+    !interactive ? 'stitched-star--static' : '',
+    friendSolo ? 'stitched-star--shared-solo' : '',
+    variant === 'favourite' && !sealed ? 'stitched-star--favourite' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   if (!interactive) {
     return (
-      <span className="stitched-star stitched-star--static" style={style} aria-hidden="true">
+      <span className={rootClasses} style={style} aria-hidden="true">
         {svgElement}
       </span>
     );
@@ -444,7 +693,7 @@ export function StitchedStar({
   return (
     <button
       type="button"
-      className="stitched-star"
+      className={rootClasses}
       style={style}
       aria-label={label}
       onClick={onPress}

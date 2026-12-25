@@ -1,0 +1,980 @@
+.year-reveal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: color-mix(in srgb, var(--cloth-shadow) 78%, transparent);
+  animation: yr-fade-in 240ms ease-out both;
+}
+
+.year-reveal__booklet {
+  position: relative;
+  width: 100%;
+  max-width: 404px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 18px 18px;
+  border: 1px dashed color-mix(in srgb, var(--thread-gold) 58%, transparent);
+  border-radius: 22px;
+  background-color: var(--cloth);
+  color: var(--thread);
+  box-shadow:
+    inset 0 0 0 5px color-mix(in srgb, var(--cloth-light) 35%, transparent),
+    0 26px 56px -14px var(--cloth-shadow);
+  animation: yr-booklet-in 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  touch-action: pan-y;
+}
+
+.year-reveal__tack {
+  position: absolute;
+  color: color-mix(in srgb, var(--thread-gold) 56%, transparent);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.year-reveal__tack--tl {
+  top: 10px;
+  left: 10px;
+}
+
+.year-reveal__tack--br {
+  right: 10px;
+  bottom: 10px;
+}
+
+/* Living sweeping thread comets */
+.year-reveal__glide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--thread-gold);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.38;
+}
+
+.year-reveal__glide-path {
+  stroke-dasharray: 18 100;
+  stroke-dashoffset: 20;
+  animation: yr-glide-sweep 7.4s ease-in-out infinite;
+}
+
+.year-reveal__glide-path--2 {
+  color: var(--thread-soft);
+  stroke-dasharray: 14 100;
+  animation-duration: 9.2s;
+  animation-delay: 2.6s;
+}
+
+/* Rising celebratory starlight motes */
+.year-reveal__motes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.year-reveal__mote {
+  position: absolute;
+  bottom: -10px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background-color: var(--thread-gold);
+  opacity: 0;
+  animation: yr-mote-rise 7s ease-in-out infinite;
+}
+
+.year-reveal__mote--1 {
+  left: 12%;
+  animation-duration: 6.4s;
+  animation-delay: 0s;
+}
+
+.year-reveal__mote--2 {
+  left: 26%;
+  width: 2.5px;
+  height: 2.5px;
+  background-color: var(--thread);
+  animation-duration: 8.2s;
+  animation-delay: 1.4s;
+}
+
+.year-reveal__mote--3 {
+  left: 44%;
+  width: 2px;
+  height: 2px;
+  animation-duration: 7.4s;
+  animation-delay: 2.8s;
+}
+
+.year-reveal__mote--4 {
+  left: 58%;
+  background-color: var(--thread);
+  animation-duration: 9s;
+  animation-delay: 0.9s;
+}
+
+.year-reveal__mote--5 {
+  left: 74%;
+  width: 2.5px;
+  height: 2.5px;
+  animation-duration: 6.8s;
+  animation-delay: 3.6s;
+}
+
+.year-reveal__mote--6 {
+  left: 86%;
+  background-color: var(--thread-soft);
+  animation-duration: 8.6s;
+  animation-delay: 2.1s;
+}
+
+.year-reveal__mote--7 {
+  left: 34%;
+  width: 3.5px;
+  height: 3.5px;
+  animation-duration: 9.4s;
+  animation-delay: 4.5s;
+}
+
+.year-reveal__garland {
+  position: absolute;
+  top: 22px;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 44px;
+  color: var(--thread-gold);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.year-reveal__charm {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: yr-charm-sway 4.2s ease-in-out infinite;
+}
+
+.year-reveal__charm--2 {
+  animation-delay: 0.8s;
+}
+
+.year-reveal__charm--3 {
+  animation-delay: 1.4s;
+}
+
+.year-reveal__charm--4 {
+  animation-delay: 2.1s;
+}
+
+.year-reveal__charm--5 {
+  animation-delay: 2.8s;
+}
+
+/* Wrapped-style stitched progress bars */
+.year-reveal__progress {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 14px 0;
+}
+
+.year-reveal__seg {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.year-reveal__seg-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--thread-soft) 28%, transparent);
+  overflow: hidden;
+}
+
+.year-reveal__seg-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--thread-gold);
+}
+
+.year-reveal__seg-fill--done {
+  width: 100%;
+  opacity: 0.72;
+}
+
+.year-reveal__seg-fill--active {
+  width: 100%;
+  animation: yr-seg-draw 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.year-reveal__topbar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: 2px;
+}
+
+.year-reveal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--thread-soft);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--motion-subtle) ease-out;
+}
+
+.year-reveal__close:hover {
+  color: var(--thread);
+}
+
+.year-reveal__page {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  min-height: 310px;
+  padding: 6px 10px 10px;
+}
+
+/* Base choreographed stagger timings */
+.year-reveal__beat {
+  animation: yr-beat-rise 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.year-reveal__beat--1 {
+  animation-delay: 40ms;
+}
+
+.year-reveal__beat--2 {
+  animation-delay: 130ms;
+}
+
+.year-reveal__beat--3 {
+  animation-delay: 290ms;
+}
+
+.year-reveal__beat--4 {
+  animation-delay: 430ms;
+}
+
+.year-reveal__beat--5 {
+  animation-delay: 560ms;
+}
+
+/* 12 distinct cozy page-animation variations */
+.year-reveal__page--v-bloom {
+  animation: yr-v-bloom 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.year-reveal__page--v-bloom .year-reveal__beat--2 {
+  animation: yr-nest-pop 640ms cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+}
+
+.year-reveal__page--v-unfold {
+  transform-origin: center top;
+  animation: yr-v-unfold 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.year-reveal__page--v-unfold .year-reveal__beat {
+  animation-name: yr-beat-drop;
+}
+
+.year-reveal__page--v-drift-left {
+  animation: yr-v-drift-left 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.year-reveal__page--v-drift-left .year-reveal__beat {
+  animation-name: yr-beat-from-right;
+}
+
+.year-reveal__page--v-drift-right {
+  animation: yr-v-drift-right 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.year-reveal__page--v-drift-right .year-reveal__beat {
+  animation-name: yr-beat-from-left;
+}
+
+.year-reveal__page--v-lantern-rise {
+  animation: yr-v-lantern-rise 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.year-reveal__page--v-lantern-rise .year-reveal__beat {
+  animation-name: yr-beat-lantern;
+}
+
+.year-reveal__page--v-spiral-settle .year-reveal__nest {
+  animation: yr-nest-spiral 720ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.year-reveal__page--v-spiral-settle .year-reveal__beat--3,
+.year-reveal__page--v-spiral-settle .year-reveal__beat--4 {
+  animation-name: yr-beat-rise;
+}
+
+.year-reveal__page--v-curtain-reveal {
+  animation: yr-v-curtain 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.year-reveal__page--v-curtain-reveal .year-reveal__beat {
+  animation-name: yr-beat-fade-only;
+}
+
+.year-reveal__page--v-ripple-ring .year-reveal__beat--2 {
+  animation: yr-nest-pop 600ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.year-reveal__page--v-pendulum-swing {
+  transform-origin: center top;
+  animation: yr-v-pendulum 660ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.year-reveal__page--v-constellation-drop .year-reveal__beat {
+  animation-name: yr-beat-drop;
+}
+
+.year-reveal__page--v-constellation-drop .year-reveal__beat--2 {
+  animation: yr-nest-drop 620ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.year-reveal__page--v-tilt-postcard {
+  animation: yr-v-postcard 580ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.year-reveal__page--v-tilt-postcard .year-reveal__beat--4 {
+  animation-name: yr-beat-tilt-in;
+}
+
+.year-reveal__page--v-shimmer-fade {
+  animation: yr-v-shimmer 600ms ease-out both;
+}
+
+.year-reveal__page--v-shimmer-fade .year-reveal__beat {
+  animation-name: yr-beat-fade-only;
+  animation-duration: 580ms;
+}
+
+.year-reveal__eyebrow {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  line-height: 1.05;
+  color: var(--thread-gold);
+  transform: rotate(-1.2deg);
+}
+
+.year-reveal__nest {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  height: 112px;
+  margin: 6px 0 4px;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--cloth-light) 82%, var(--cloth));
+}
+
+.year-reveal__nest-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--thread-gold) 48%, transparent);
+  animation: yr-orbit 34s linear infinite;
+}
+
+/* Variation flourish: stitched double ripples */
+.year-reveal__ripples {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.year-reveal__ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.25px dashed var(--thread-gold);
+  opacity: 0;
+  animation: yr-ripple-out 1.1s ease-out both;
+}
+
+.year-reveal__ripple--2 {
+  animation-delay: 240ms;
+}
+
+/* Variation flourish: radial golden shimmer ticks */
+.year-reveal__ticks {
+  position: absolute;
+  inset: -14px;
+  width: 140px;
+  height: 140px;
+  color: var(--thread-gold);
+  pointer-events: none;
+  animation: yr-ticks-glow 1.1s ease-out both;
+}
+
+/* One-shot celebratory stitched spark burst on page enter */
+.year-reveal__burst {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.year-reveal__burst-spark {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background-color: var(--thread-gold);
+  opacity: 0;
+  transform: rotate(45deg) scale(0.3);
+  animation: yr-spark-burst 860ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.year-reveal__burst-spark--sm {
+  width: 4px;
+  height: 4px;
+  left: -2px;
+  top: -2px;
+  border-radius: 50%;
+  background-color: var(--thread);
+}
+
+.year-reveal__burst-spark--lg {
+  width: 7px;
+  height: 7px;
+  left: -3.5px;
+  top: -3.5px;
+}
+
+.year-reveal__date-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.year-reveal__date {
+  margin: 2px 0 0;
+  font-family: var(--font-hand);
+  font-size: 2.3rem;
+  font-weight: 400;
+  line-height: 0.98;
+  color: var(--thread);
+}
+
+.year-reveal__text {
+  margin: 8px 0 0;
+  max-width: 30ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.16rem;
+  line-height: 1.62;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--thread);
+}
+
+.year-reveal__after {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.year-reveal__signoff {
+  margin: 8px 0 0;
+  max-width: 28ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--thread-gold);
+}
+
+.year-reveal__open-link {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  color: var(--thread-soft);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--motion-subtle) ease-out;
+}
+
+.year-reveal__open-link:hover {
+  color: var(--thread-gold);
+}
+
+.year-reveal__footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.year-reveal__counter {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--thread-soft);
+  opacity: 0.82;
+}
+
+.year-reveal__nav {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  color: var(--thread-soft);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    color var(--motion-subtle) ease-out,
+    border-style var(--motion-subtle) ease-out;
+}
+
+.year-reveal__nav:hover:not(:disabled) {
+  color: var(--thread);
+}
+
+.year-reveal__nav--primary {
+  border: 1px dashed var(--thread-gold);
+  background-color: var(--cloth-light);
+  color: var(--thread-gold);
+  padding: 6px 18px;
+}
+
+.year-reveal__nav--primary:hover {
+  border-style: solid;
+  color: var(--thread-gold);
+}
+
+.year-reveal__nav:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* Keyframes */
+@keyframes yr-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes yr-booklet-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes yr-seg-draw {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+@keyframes yr-beat-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes yr-beat-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes yr-beat-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes yr-beat-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes yr-beat-lantern {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes yr-beat-fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes yr-beat-tilt-in {
+  from {
+    opacity: 0;
+    transform: rotate(-2.5deg) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) translateY(0);
+  }
+}
+
+@keyframes yr-nest-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes yr-nest-spiral {
+  from {
+    opacity: 0;
+    transform: scale(0.7) rotate(-22deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes yr-nest-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-22px) scale(0.92);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(3px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes yr-v-bloom {
+  from {
+    opacity: 0;
+    transform: scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes yr-v-unfold {
+  from {
+    opacity: 0;
+    transform: scaleY(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes yr-v-drift-left {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes yr-v-drift-right {
+  from {
+    opacity: 0;
+    transform: translateX(-22px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes yr-v-lantern-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes yr-v-curtain {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes yr-v-pendulum {
+  0% {
+    opacity: 0;
+    transform: rotate(-3.5deg);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(1.6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes yr-v-postcard {
+  from {
+    opacity: 0;
+    transform: rotate(2.8deg) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0deg) scale(1);
+  }
+}
+
+@keyframes yr-v-shimmer {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes yr-ripple-out {
+  0% {
+    opacity: 0.72;
+    transform: scale(0.75);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.62);
+  }
+}
+
+@keyframes yr-ticks-glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) rotate(-8deg);
+  }
+  45% {
+    opacity: 0.82;
+    transform: scale(1.04) rotate(0deg);
+  }
+  100% {
+    opacity: 0.28;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes yr-spark-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(45deg) scale(0.2);
+  }
+  28% {
+    opacity: 0.95;
+    transform: translate(
+        calc(var(--burst-x) * 0.72),
+        calc(var(--burst-y) * 0.72)
+      )
+      rotate(95deg) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--burst-x), var(--burst-y)) rotate(150deg) scale(0.4);
+  }
+}
+
+@keyframes yr-mote-rise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.75);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.65;
+  }
+  55% {
+    transform: translateY(-210px) translateX(10px) scale(1.05);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-430px) translateX(-6px) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes yr-glide-sweep {
+  0% {
+    stroke-dashoffset: 20;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  52% {
+    stroke-dashoffset: -102;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: -102;
+    opacity: 0;
+  }
+}
+
+@keyframes yr-charm-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes yr-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .year-reveal__backdrop,
+  .year-reveal__booklet,
+  .year-reveal__glide-path,
+  .year-reveal__mote,
+  .year-reveal__charm,
+  .year-reveal__nest-ring,
+  .year-reveal__seg-fill--active,
+  .year-reveal__burst-spark,
+  .year-reveal__ripple,
+  .year-reveal__ticks,
+  .year-reveal__beat,
+  .year-reveal__page {
+    animation: none !important;
+  }
+
+  .year-reveal__beat,
+  .year-reveal__page {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
+
+  .year-reveal__close,
+  .year-reveal__open-link,
+  .year-reveal__nav {
+    transition: none;
+  }
+}

@@ -189,6 +189,37 @@ function SlidePrivateIcon() {
   );
 }
 
+function LegendKeepsakeIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.6" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.6" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.6" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.6" />
+    </svg>
+  );
+}
+
+function LegendFriendsIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="4" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  );
+}
+
+function LegendSettingsIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+    </svg>
+  );
+}
+
 const SLIDES = [
   {
     id: 'daily-star',
@@ -206,10 +237,15 @@ const SLIDES = [
   },
   {
     id: 'custom-cloth',
-    title: 'Make the cloth yours',
-    body: 'Tap the gear icon to switch cloths, craft or share custom themes with a code, and turn on gentle ambient sound.',
+    title: 'Your corner tools',
+    body: 'Use the three top-right icons to open your keepsake dashboard, connect with friends, or customize cloths and sound.',
     Icon: SlideClothIcon,
     seed: 53,
+    legend: [
+      { id: 'keepsake', label: 'Keepsake', detail: 'Quilt, search & jar', Icon: LegendKeepsakeIcon },
+      { id: 'friends', label: 'Friends', detail: 'Circle & codes', Icon: LegendFriendsIcon },
+      { id: 'settings', label: 'Settings', detail: 'Cloths & sound', Icon: LegendSettingsIcon },
+    ],
   },
   {
     id: 'private-local',
@@ -406,6 +442,26 @@ export function WalkthroughModal({ onClose }) {
             height={9}
           />
           <p className="walkthrough-modal__body">{current.body}</p>
+          {current.legend ? (
+            <ul className="walkthrough-modal__legend" aria-label="Top-right navigation icons">
+              {current.legend.map((item) => {
+                const ItemIcon = item.Icon;
+                return (
+                  <li key={item.id} className="walkthrough-modal__legend-item">
+                    <span className="walkthrough-modal__legend-icon">
+                      <ItemIcon />
+                    </span>
+                    <span className="walkthrough-modal__legend-label">
+                      {item.label}
+                    </span>
+                    <span className="walkthrough-modal__legend-detail">
+                      {item.detail}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
         </div>
 
         <div className="walkthrough-modal__footer">

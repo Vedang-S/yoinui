@@ -78,3 +78,150 @@
   outline: 2px solid var(--thread-gold);
   outline-offset: 4px;
 }
+
+.stitched-star--favourite .stitched-star__svg {
+  animation: star-fav-pulse 3.6s ease-in-out infinite;
+}
+
+.stitched-star__fav-echo {
+  transform-origin: 34px 34px;
+  animation: star-echo-breathe 3.2s ease-in-out infinite;
+}
+
+.stitched-star__spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-spark-pop 2.8s ease-in-out infinite;
+}
+
+.stitched-star__spark--1 {
+  animation-duration: 2.4s;
+  animation-delay: 0s;
+}
+
+.stitched-star__spark--2 {
+  animation-duration: 3.1s;
+  animation-delay: 0.7s;
+}
+
+.stitched-star__spark--3 {
+  animation-duration: 2.7s;
+  animation-delay: 1.4s;
+}
+
+.stitched-star__spark--4 {
+  animation-duration: 3.5s;
+  animation-delay: 2.0s;
+}
+
+.stitched-star__ribbon-tails {
+  transform-origin: 41px 28px;
+  animation: star-ribbon-sway 4.4s ease-in-out infinite;
+}
+
+.stitched-star__companion {
+  transform-origin: 49px 17px;
+  animation: star-companion-drift 5.6s ease-in-out infinite;
+}
+
+.stitched-star__companion-extra {
+  animation: star-fav-breathe 3.4s ease-in-out infinite;
+}
+
+.stitched-star--shared-solo .stitched-star__svg {
+  animation: star-solo-breathe 5.8s ease-in-out infinite;
+}
+
+@keyframes star-fav-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.045);
+  }
+}
+
+@keyframes star-echo-breathe {
+  0%,
+  100% {
+    transform: scale(0.95);
+    opacity: 0.28;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.68;
+  }
+}
+
+@keyframes star-spark-pop {
+  0%,
+  100% {
+    transform: scale(0.45) rotate(0deg);
+    opacity: 0.2;
+  }
+  45% {
+    transform: scale(1.12) rotate(12deg);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(0.75) rotate(22deg);
+    opacity: 0.55;
+  }
+}
+
+@keyframes star-ribbon-sway {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes star-fav-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes star-companion-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate(1.4px, -1.8px) rotate(4deg);
+    opacity: 0.98;
+  }
+}
+
+@keyframes star-solo-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.97);
+    opacity: 0.76;
+  }
+  50% {
+    transform: translateY(-1.5px) scale(1.03);
+    opacity: 0.96;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stitched-star--favourite .stitched-star__svg,
+  .stitched-star__fav-echo,
+  .stitched-star__spark,
+  .stitched-star__ribbon-tails,
+  .stitched-star__companion,
+  .stitched-star__companion-extra,
+  .stitched-star--shared-solo .stitched-star__svg {
+    animation: none;
+  }
+}

@@ -27,6 +27,7 @@ CREATE TABLE IF NOT EXISTS yoinui_shared_stars (
   thread_id TEXT,
   text TEXT NOT NULL,
   stitched_time TEXT,
+  sketch_json JSONB,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (device_id, date_key)

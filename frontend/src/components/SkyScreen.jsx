@@ -8,7 +8,10 @@ import {
   getSwipeHintDismissed,
   loadDraft,
   saveSwipeHintDismissed,
+  toggleMonthFavouriteStar,
+  unsealEntry,
 } from '../db/database.js';
+import { isEntrySealed } from '../lib/keepsakeDrawer.js';
 import { fetchMonthFriendStars } from '../lib/friendsClient.js';
 import {
   getMondayColumnIndex,
@@ -43,6 +46,30 @@ const SettingsSheet = lazy(() =>
 const FriendsSheet = lazy(() =>
   import('./FriendsSheet.jsx').then((mod) => ({ default: mod.FriendsSheet })),
 );
+const KeepsakeDrawer = lazy(() =>
+  import('./KeepsakeDrawer.jsx').then((mod) => ({ default: mod.KeepsakeDrawer })),
+);
+
+function KeepsakeIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3.5" y="3.5" width="7" height="7" rx="1.6" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="1.6" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="1.6" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="1.6" />
+    </svg>
+  );
+}
 
 function FriendsIcon() {
   return (
@@ -273,7 +300,28 @@ function MonthSheet({
             const entryOrder = entryOrderByDay.get(cell.day) ?? 0;
             const shouldAnimateInitial =
               interactive && initialLoadStitching && !(isTodayStar && justStitched);
-            const friendDotCount = Math.min(dayFriendStars.length, 3);
+            const entrySealed = entry ? isEntrySealed(entry, today.dateKey) : false;
+            const companionForSaved =
+              dayFriendStars.length > 0
+                ? {
+                    seed:
+                      dayFriendStars[0].seed ||
+                      getStarSeed(dayFriendStars[0].deviceId),
+                    threadId: dayFriendStars[0].threadId,
+                    count: dayFriendStars.length,
+                  }
+                : null;
+            const soloFriend = dayFriendStars[0] ?? null;
+            const soloExtraCompanion =
+              dayFriendStars.length > 1
+                ? {
+                    seed:
+                      dayFriendStars[1].seed ||
+                      getStarSeed(dayFriendStars[1].deviceId),
+                    threadId: dayFriendStars[1].threadId,
+                    count: dayFriendStars.length - 1,
+                  }
+                : null;
 
             return (
               <div key={cell.key} className="sky-screen__cal-cell">
@@ -298,8 +346,10 @@ function MonthSheet({
                   ) : entry ? (
                     <StitchedStar
                       seed={entry.seed}
-                      variant="saved"
+                      variant={entry.favourite ? 'favourite' : 'saved'}
                       threadId={entry.threadId}
+                      friendCompanion={companionForSaved}
+                      sealed={entrySealed}
                       size={isTodayStar ? 50 : cell.starSize}
                       dayLabel={String(cell.day)}
                       labelAnchor={cell.labelAnchor}
@@ -314,7 +364,9 @@ function MonthSheet({
                       label={
                         dayFriendStars.length > 0
                           ? `${parts.displayDate}. Open stitched memory and ${dayFriendStars.length} shared ${dayFriendStars.length === 1 ? 'star' : 'stars'} from friends.`
-                          : `${parts.displayDate}. Open stitched memory.`
+                          : entrySealed
+                            ? `${parts.displayDate}. Sealed star.`
+                            : `${parts.displayDate}. Open stitched memory.`
                       }
                       onPress={
                         interactive ? () => onLoadMemory(entry.dateKey) : undefined
@@ -324,40 +376,37 @@ function MonthSheet({
                     <StitchedStar
                       seed={todaySeed}
                       variant="today-empty"
+                      friendCompanion={companionForSaved}
                       size={50}
                       dayLabel={String(cell.day)}
                       labelAnchor={cell.labelAnchor}
                       interactive={interactive}
-                      label={`Today's star, ${today.displayDate}, not yet stitched. What's today's star?`}
+                      label={
+                        dayFriendStars.length > 0
+                          ? `Today's star, ${today.displayDate}, not yet stitched. ${dayFriendStars.length} shared ${dayFriendStars.length === 1 ? 'star' : 'stars'} from friends.`
+                          : `Today's star, ${today.displayDate}, not yet stitched. What's today's star?`
+                      }
                       onPress={interactive ? onOpenComposerForToday : undefined}
                     />
                   ) : (
-                    <button
-                      type="button"
-                      className="sky-screen__friend-only-btn"
-                      aria-label={`${parts.displayDate}. Read ${dayFriendStars.length} shared ${dayFriendStars.length === 1 ? 'star' : 'stars'} from friends.`}
-                      onClick={
+                    <StitchedStar
+                      seed={
+                        soloFriend.seed || getStarSeed(soloFriend.deviceId)
+                      }
+                      variant="saved"
+                      threadId={soloFriend.threadId}
+                      friendCompanion={soloExtraCompanion}
+                      friendSolo
+                      size={38}
+                      dayLabel={String(cell.day)}
+                      labelAnchor={cell.labelAnchor}
+                      interactive={interactive}
+                      label={`${parts.displayDate}. Read ${dayFriendStars.length} shared ${dayFriendStars.length === 1 ? 'star' : 'stars'} from friends.`}
+                      onPress={
                         interactive ? () => onLoadMemory(cell.dateKey) : undefined
                       }
-                    >
-                      <span className="sky-screen__friend-only-day" aria-hidden="true">
-                        {cell.day}
-                      </span>
-                      <span className="sky-screen__friend-only-dots" aria-hidden="true">
-                        {Array.from({ length: friendDotCount }).map((_, idx) => (
-                          <span key={idx} className="sky-screen__friend-dot" />
-                        ))}
-                      </span>
-                    </button>
+                    />
                   )}
-
-                  {(entry || isTodayUnsaved) && friendDotCount > 0 ? (
-                    <span className="sky-screen__friend-dots" aria-hidden="true">
-                      {Array.from({ length: friendDotCount }).map((_, idx) => (
-                        <span key={idx} className="sky-screen__friend-dot" />
-                      ))}
-                    </span>
-                  ) : null}
                 </div>
               </div>
             );
@@ -395,6 +444,7 @@ export function SkyScreen({
   const [reloadNonce, setReloadNonce] = useState(0);
 
   const [activeSheet, setActiveSheet] = useState(null);
+  const [settingsInitialTab, setSettingsInitialTab] = useState('themes');
   const [selectedDateKey, setSelectedDateKey] = useState(null);
   const [selectedMemory, setSelectedMemory] = useState(null);
   const [memoryLoading, setMemoryLoading] = useState(false);
@@ -620,7 +670,7 @@ export function SkyScreen({
     let cancelled = false;
 
     async function loadFriendStars() {
-      if (!friendIdentity?.registered) {
+      if (!showFriendsOnCalendar) {
         if (!cancelled) setMonthFriendStars([]);
         return;
       }
@@ -632,7 +682,7 @@ export function SkyScreen({
       } catch {
         // Keep prior friend stars cleanly
       }
-      if (!showFriendsOnCalendar) return;
+      if (!friendIdentity?.registered) return;
       try {
         const result = await fetchMonthFriendStars(viewedMonthKey);
         if (!cancelled) {
@@ -844,6 +894,53 @@ export function SkyScreen({
     }
   };
 
+  const handleToggleFavourite = useCallback(async (entry) => {
+    if (!entry?.dateKey || !entry?.monthKey) return;
+    try {
+      const { favourite } = await toggleMonthFavouriteStar(
+        entry.monthKey,
+        entry.dateKey,
+      );
+      setSelectedMemory((prev) =>
+        prev?.entry?.dateKey === entry.dateKey
+          ? { ...prev, entry: { ...prev.entry, favourite } }
+          : prev,
+      );
+      setMonthEntries((prev) =>
+        prev.map((row) => {
+          if (row.dateKey === entry.dateKey) {
+            return { ...row, favourite };
+          }
+          if (favourite && row.monthKey === entry.monthKey && row.favourite) {
+            return { ...row, favourite: false };
+          }
+          return row;
+        }),
+      );
+    } catch {
+      // Leave current state intact if IndexedDB update fails
+    }
+  }, []);
+
+  const handleUnsealEntry = useCallback(async (entry) => {
+    if (!entry?.dateKey) return;
+    try {
+      await unsealEntry(entry.dateKey);
+      setSelectedMemory((prev) =>
+        prev?.entry?.dateKey === entry.dateKey
+          ? { ...prev, entry: { ...prev.entry, sealedUntil: null } }
+          : prev,
+      );
+      setMonthEntries((prev) =>
+        prev.map((row) =>
+          row.dateKey === entry.dateKey ? { ...row, sealedUntil: null } : row,
+        ),
+      );
+    } catch {
+      // Leave current state intact if IndexedDB update fails
+    }
+  }, []);
+
   const handleCloseComposer = () => {
     setActiveSheet(null);
     loadDraft(today.dateKey)
@@ -901,6 +998,8 @@ export function SkyScreen({
       } else {
         await seedTestSky(today, theme.id);
       }
+      retryTheme();
+      setFriendsReloadNonce((n) => n + 1);
       prefetchedMonthRef.current = null;
       setReloadNonce((n) => n + 1);
     } finally {
@@ -942,6 +1041,18 @@ export function SkyScreen({
           <button
             type="button"
             className="sky-screen__nav-btn"
+            aria-label="Your keepsake"
+            title="Your keepsake"
+            onClick={() => {
+              uiSounds.playTap();
+              setActiveSheet('drawer');
+            }}
+          >
+            <KeepsakeIcon />
+          </button>
+          <button
+            type="button"
+            className="sky-screen__nav-btn"
             aria-label="Friends"
             title="Friends"
             onClick={() => {
@@ -958,6 +1069,7 @@ export function SkyScreen({
             title="Settings"
             onClick={() => {
               uiSounds.playTap();
+              setSettingsInitialTab('themes');
               setActiveSheet('settings');
             }}
           >
@@ -1155,15 +1267,45 @@ export function SkyScreen({
 
         {activeSheet === 'memory' && selectedDateKey ? (
           <DayMemoryView
+            key={selectedDateKey}
             dateKey={selectedDateKey}
             entry={selectedMemory?.entry ?? null}
             media={selectedMemory?.media ?? []}
             friendStars={selectedDateFriendStars}
+            todayDateKey={today.dateKey}
             isLoading={memoryLoading}
             error={memoryError}
             canEdit={canWriteKeepsakeDate(selectedDateKey)}
             onEdit={() => setActiveSheet('composer')}
+            onToggleFavourite={handleToggleFavourite}
+            onUnsealEntry={handleUnsealEntry}
             onRetry={() => loadMemoryForDate(selectedDateKey)}
+            onClose={() => setActiveSheet(null)}
+          />
+        ) : null}
+
+        {activeSheet === 'drawer' ? (
+          <KeepsakeDrawer
+            today={today}
+            todayHasEntry={Boolean(todayEntry)}
+            viewedMonthKey={viewedMonthKey}
+            onSelectMonth={(monthKey) => {
+              navigateMonth(monthKey);
+              setActiveSheet(null);
+            }}
+            onOpenMemory={(dateKey) => loadMemoryForDate(dateKey)}
+            onStitchToday={() => {
+              if (!isCurrentMonth) {
+                onSelectMonth(today.monthKey);
+              }
+              setSelectedDateKey(today.dateKey);
+              setSelectedMemory(null);
+              setActiveSheet('composer');
+            }}
+            onOpenBackup={() => {
+              setSettingsInitialTab('backup');
+              setActiveSheet('settings');
+            }}
             onClose={() => setActiveSheet(null)}
           />
         ) : null}
@@ -1182,6 +1324,8 @@ export function SkyScreen({
 
         {activeSheet === 'settings' ? (
           <SettingsSheet
+            key={settingsInitialTab}
+            initialTab={settingsInitialTab}
             viewedDisplayMonth={monthMeta.displayMonth}
             onFriendsDisplayChange={setShowFriendsOnCalendar}
             onOpenFriends={() => setActiveSheet('friends')}

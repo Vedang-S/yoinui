@@ -99,10 +99,15 @@ async function ensureSchema(sql) {
           thread_id TEXT,
           text TEXT NOT NULL,
           stitched_time TEXT,
+          sketch_json JSONB,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
           PRIMARY KEY (device_id, date_key)
         )
+      `;
+      await sql`
+        ALTER TABLE yoinui_shared_stars
+          ADD COLUMN IF NOT EXISTS sketch_json JSONB
       `;
       await sql`
         CREATE INDEX IF NOT EXISTS idx_yoinui_shared_stars_month

@@ -30,6 +30,7 @@ export async function GET(request) {
           s.thread_id,
           s.text,
           s.stitched_time,
+          s.sketch_json,
           s.updated_at
         FROM yoinui_shared_stars s
         JOIN yoinui_devices d
@@ -51,19 +52,34 @@ export async function GET(request) {
 
     return jsonResponse({
       monthKey,
-      stars: friendStarRows.map((row) => ({
-        deviceId: row.device_id,
-        displayName: row.display_name,
-        friendCode: row.friend_code,
-        dateKey: row.date_key,
-        monthKey: row.month_key,
-        day: row.day,
-        seed: row.seed,
-        threadId: row.thread_id,
-        text: row.text,
-        stitchedTime: row.stitched_time,
-        updatedAt: row.updated_at,
-      })),
+      stars: friendStarRows.map((row) => {
+        let sketch = null;
+        if (row.sketch_json) {
+          if (typeof row.sketch_json === 'string') {
+            try {
+              sketch = JSON.parse(row.sketch_json);
+            } catch {
+              sketch = null;
+            }
+          } else if (typeof row.sketch_json === 'object') {
+            sketch = row.sketch_json;
+          }
+        }
+        return {
+          deviceId: row.device_id,
+          displayName: row.display_name,
+          friendCode: row.friend_code,
+          dateKey: row.date_key,
+          monthKey: row.month_key,
+          day: row.day,
+          seed: row.seed,
+          threadId: row.thread_id,
+          text: row.text,
+          stitchedTime: row.stitched_time,
+          sketch,
+          updatedAt: row.updated_at,
+        };
+      }),
       ownSharedDates: ownRows.map((row) => row.date_key),
     });
   } catch (err) {
@@ -82,6 +98,8 @@ export async function POST(request) {
       return jsonResponse({ error: err.message }, 400);
     }
 
+    const sketchJson = payload.sketch ? JSON.stringify(payload.sketch) : null;
+
     await sql`
       INSERT INTO yoinui_shared_stars (
         device_id,
@@ -92,6 +110,7 @@ export async function POST(request) {
         thread_id,
         text,
         stitched_time,
+        sketch_json,
         updated_at
       )
       VALUES (
@@ -103,6 +122,7 @@ export async function POST(request) {
         ${payload.threadId},
         ${payload.text},
         ${payload.stitchedTime},
+        ${sketchJson}::jsonb,
         NOW()
       )
       ON CONFLICT (device_id, date_key) DO UPDATE SET
@@ -110,6 +130,7 @@ export async function POST(request) {
         thread_id = EXCLUDED.thread_id,
         text = EXCLUDED.text,
         stitched_time = EXCLUDED.stitched_time,
+        sketch_json = EXCLUDED.sketch_json,
         updated_at = NOW()
     `;
 

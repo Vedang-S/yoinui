@@ -51,14 +51,46 @@ test('validateShareStarPayload normalizes valid payloads and rejects bad input',
     threadId: 'gold',
     text: 'Made hot chocolate after the walk.',
     stitchedTime: '21:14',
+    sketch: null,
   });
+
+  const sketchOnly = validateShareStarPayload({
+    dateKey: '2026-12-25',
+    text: '',
+    sketch: {
+      strokes: [
+        { id: 's1', color: 'threadGold', width: 2, points: [[10, 10], [30, 40]] },
+      ],
+      stickers: [
+        { id: 'st1', kind: 'star', x: 50, y: 50, scale: 1, tiltDeg: 0, color: 'thread' },
+      ],
+    },
+  });
+  assert.equal(sketchOnly.text, '');
+  assert.equal(sketchOnly.sketch.strokes.length, 1);
+  assert.equal(sketchOnly.sketch.stickers.length, 1);
 
   assert.throws(
     () => validateShareStarPayload({ dateKey: '2026-12-25', text: '   ' }),
-    /short line/,
+    /line of text, drawing, or sticker/,
   );
   assert.throws(
     () => validateShareStarPayload({ dateKey: '2026-12-25', text: 'x'.repeat(1001) }),
     /1,000 characters/,
+  );
+  const giantStrokes = Array.from({ length: 180 }, (_, i) => ({
+    id: `s-${i}`,
+    color: 'thread',
+    width: 2,
+    points: Array.from({ length: 60 }, (__, j) => [j, (i + j) % 100]),
+  }));
+  assert.throws(
+    () =>
+      validateShareStarPayload({
+        dateKey: '2026-12-25',
+        text: 'Big drawing',
+        sketch: { strokes: giantStrokes, stickers: [] },
+      }),
+    /too large/,
   );
 });

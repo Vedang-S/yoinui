@@ -11,7 +11,11 @@ import {
   publishSharedStar,
   unshareSharedStar,
 } from '../lib/friendsClient.js';
-import { getLocalTimeString } from '../lib/keepsakeDate.js';
+import {
+  formatDateKeyParts,
+  getLocalTimeString,
+} from '../lib/keepsakeDate.js';
+import { getMonthEndUnsealDateKey } from '../lib/keepsakeDrawer.js';
 import { createCanvasPhotoLayout } from '../lib/mediaLayout.js';
 import {
   createMediaId,
@@ -186,6 +190,9 @@ export function StarComposer({
   const [selectedPhotoId, setSelectedPhotoId] = useState(null);
   const [shareWithFriends, setShareWithFriends] = useState(
     Boolean(initialEntry?.sharedWithFriends),
+  );
+  const [sealUntilMonthEnd, setSealUntilMonthEnd] = useState(
+    Boolean(initialEntry?.sealedUntil),
   );
   const [isSaving, setIsSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
@@ -487,11 +494,26 @@ export function StarComposer({
 
   const canvasMediaAttachments = attachments.filter(isCanvasMedia);
   const sketchAttachment = attachments.find((item) => item.type === 'sketch') ?? null;
+  const sharedSketch =
+    sketchAttachment?.meta &&
+    ((sketchAttachment.meta.strokes?.length ?? 0) > 0 ||
+      (sketchAttachment.meta.stickers?.length ?? 0) > 0)
+      ? {
+          strokes: sketchAttachment.meta.strokes ?? [],
+          stickers: sketchAttachment.meta.stickers ?? [],
+        }
+      : null;
+  const hasShareableSketch = Boolean(sharedSketch);
   const voiceAndOtherAttachments = attachments.filter(
     (item) => !isCanvasMedia(item) && item.type !== 'sketch',
   );
   const hasScrapbookContent =
     canvasMediaAttachments.length > 0 || Boolean(sketchAttachment);
+
+  const unsealDateKey = getMonthEndUnsealDateKey(today.dateKey);
+  const unsealDisplayDate = unsealDateKey
+    ? formatDateKeyParts(unsealDateKey).displayDate
+    : "month's end";
 
   const isEmpty = !text.trim() && attachments.length === 0;
   const willUnstitch = isEditing && isEmpty;
@@ -529,7 +551,11 @@ export function StarComposer({
       }
 
       const trimmedText = text.trim();
-      const shouldShare = Boolean(canShareWithFriends && shareWithFriends && trimmedText);
+      const hasShareableContent = Boolean(trimmedText || hasShareableSketch);
+      const shouldSeal = Boolean(sealUntilMonthEnd && unsealDateKey);
+      const shouldShare = Boolean(
+        !shouldSeal && canShareWithFriends && shareWithFriends && hasShareableContent,
+      );
       const wasShared = Boolean(initialEntry?.sharedWithFriends);
 
       const saved = await saveTodayEntry({
@@ -542,6 +568,7 @@ export function StarComposer({
         threadId,
         themeId: theme.id,
         sharedWithFriends: shouldShare,
+        sealedUntil: shouldSeal ? unsealDateKey : null,
       });
 
       if (shouldShare) {
@@ -551,6 +578,7 @@ export function StarComposer({
           threadId,
           stitchedTime: saved.entry?.stitchedTime ?? getLocalTimeString(),
           seed: starSeed,
+          sketch: sharedSketch,
         }).catch(() => {});
       } else if (wasShared && canShareWithFriends) {
         unshareSharedStar(today.dateKey).catch(() => {});
@@ -759,30 +787,69 @@ export function StarComposer({
           </div>
         ) : null}
 
-        {canShareWithFriends && !willUnstitch ? (
+        {!willUnstitch ? (
           <div className="star-composer__share-row">
             <div className="star-composer__share-copy">
-              <span className="star-composer__share-title">Share with friends</span>
+              <span className="star-composer__share-title">
+                Seal until month&apos;s end
+              </span>
               <p className="star-composer__share-note">
-                {text.trim()
-                  ? 'Shares your line of text with paired friends. Photos, clips, voice, and sketches stay on your device.'
-                  : 'Add a short line of text to share this star with friends.'}
+                Tucks this star shut with a ribbon until {unsealDisplayDate}.
               </p>
             </div>
             <button
               type="button"
               role="switch"
-              aria-checked={Boolean(shareWithFriends && text.trim())}
-              aria-label="Share with friends"
-              disabled={!text.trim() || isSaving}
+              aria-checked={sealUntilMonthEnd}
+              aria-label="Seal until month's end"
+              disabled={isSaving}
               className={
-                shareWithFriends && text.trim()
+                sealUntilMonthEnd
                   ? 'star-composer__share-switch star-composer__share-switch--on'
                   : 'star-composer__share-switch'
               }
               onClick={() => {
                 uiSounds.playTap();
-                setShareWithFriends((prev) => !prev);
+                setSealUntilMonthEnd((prev) => {
+                  const next = !prev;
+                  if (next) setShareWithFriends(false);
+                  return next;
+                });
+              }}
+            >
+              <span className="star-composer__share-knob" aria-hidden="true" />
+            </button>
+          </div>
+        ) : null}
+
+        {canShareWithFriends && !willUnstitch && !sealUntilMonthEnd ? (
+          <div className="star-composer__share-row">
+            <div className="star-composer__share-copy">
+              <span className="star-composer__share-title">Share with friends</span>
+              <p className="star-composer__share-note">
+                {text.trim() || hasShareableSketch
+                  ? 'Shares your text, drawings, and stickers with paired friends. Photos, clips, and voice notes stay on your device.'
+                  : 'Add a line of text, drawing, or sticker to share this star.'}
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(shareWithFriends && (text.trim() || hasShareableSketch))}
+              aria-label="Share with friends"
+              disabled={(!text.trim() && !hasShareableSketch) || isSaving}
+              className={
+                shareWithFriends && (text.trim() || hasShareableSketch)
+                  ? 'star-composer__share-switch star-composer__share-switch--on'
+                  : 'star-composer__share-switch'
+              }
+              onClick={() => {
+                uiSounds.playTap();
+                setShareWithFriends((prev) => {
+                  const next = !prev;
+                  if (next) setSealUntilMonthEnd(false);
+                  return next;
+                });
               }}
             >
               <span className="star-composer__share-knob" aria-hidden="true" />

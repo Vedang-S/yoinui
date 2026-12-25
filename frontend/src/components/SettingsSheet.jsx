@@ -64,6 +64,7 @@ function getServerOnlineSnapshot() {
 
 export function SettingsSheet({
   viewedDisplayMonth,
+  initialTab = 'themes',
   onFriendsDisplayChange,
   onOpenFriends,
   onReplayWalkthrough,
@@ -72,7 +73,7 @@ export function SettingsSheet({
 }) {
   const uid = useId();
 
-  const [activeTab, setActiveTab] = useState('themes');
+  const [activeTab, setActiveTab] = useState(initialTab);
   const [summary, setSummary] = useState(null);
   const [summaryLoading, setSummaryLoading] = useState(true);
   const [summaryError, setSummaryError] = useState(null);

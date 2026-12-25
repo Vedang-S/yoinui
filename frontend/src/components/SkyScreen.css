@@ -281,7 +281,7 @@
   align-self: flex-start;
   padding-top: 8px;
   padding-left: 8px;
-  padding-right: 56px;
+  padding-right: 140px;
   text-align: left;
   transform: rotate(var(--tilt-header));
   transform-origin: left center;
@@ -414,68 +414,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-}
-
-.sky-screen__friend-dots {
-  position: absolute;
-  bottom: -6px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  pointer-events: none;
-}
-
-.sky-screen__friend-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background-color: var(--thread-gold);
-  opacity: 0.82;
-}
-
-.sky-screen__friend-only-btn {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 4px;
-  border: 1px dashed color-mix(in srgb, var(--thread-soft) 36%, transparent);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--thread-soft);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition:
-    border-color var(--motion-subtle) ease-out,
-    color var(--motion-subtle) ease-out;
-}
-
-.sky-screen__friend-only-btn:hover {
-  border-color: var(--thread-gold);
-  color: var(--thread-gold);
-}
-
-.sky-screen__friend-only-day {
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  line-height: 1;
-  opacity: 0.85;
-}
-
-.sky-screen__friend-only-dots {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.sky-screen__friend-only-dots .sky-screen__friend-dot {
-  position: static;
-  transform: none;
 }
 
 .sky-screen__empty-past {

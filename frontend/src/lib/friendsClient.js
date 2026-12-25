@@ -209,7 +209,7 @@ export async function fetchMonthFriendStars(monthKey) {
 }
 
 /**
- * Publishes or updates today's opted-in shared text star for paired friends.
+ * Publishes or updates today's opted-in shared text/sketch star for paired friends.
  */
 export async function publishSharedStar({
   dateKey,
@@ -217,10 +217,11 @@ export async function publishSharedStar({
   threadId,
   stitchedTime,
   seed,
+  sketch = null,
 }) {
   return signedApiFetch('/api/stars', {
     method: 'POST',
-    bodyObj: { dateKey, text, threadId, stitchedTime, seed },
+    bodyObj: { dateKey, text, threadId, stitchedTime, seed, sketch },
   });
 }
 
