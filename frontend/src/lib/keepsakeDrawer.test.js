@@ -6,6 +6,7 @@ import {
   countKeepsakeCategories,
   filterKeepsakeEntries,
   formatRelativeBackupAge,
+  getKeepCloseConflict,
   getMonthEndUnsealDateKey,
   getOnThisDayEchoes,
   getWarmTimeGreeting,
@@ -229,6 +230,33 @@ test('getOnThisDayEchoes, getYearRevealStars, and buildThreadTapestry work clean
     tapestry.map((t) => t.color),
     ['color:sage', 'color:rose'],
   );
+});
+
+test('getKeepCloseConflict detects another kept-close star in the same month', () => {
+  const current = {
+    dateKey: '2026-12-18',
+    monthKey: '2026-12',
+    favourite: false,
+  };
+  const existingFav = {
+    dateKey: '2026-12-04',
+    monthKey: '2026-12',
+    favourite: true,
+  };
+  const otherMonthFav = {
+    dateKey: '2026-11-04',
+    monthKey: '2026-11',
+    favourite: true,
+  };
+
+  assert.equal(getKeepCloseConflict(current, null), null);
+  assert.equal(getKeepCloseConflict(current, otherMonthFav), null);
+  assert.equal(
+    getKeepCloseConflict({ ...current, favourite: true }, existingFav),
+    null,
+  );
+  assert.equal(getKeepCloseConflict(existingFav, existingFav), null);
+  assert.equal(getKeepCloseConflict(current, existingFav), existingFav);
 });
 
 test('pickPageVariations picks from 12 variations without adjacent duplicates', () => {

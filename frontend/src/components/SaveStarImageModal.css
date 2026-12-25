@@ -1,0 +1,367 @@
+.save-image-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  outline: none;
+  background-color: var(--cloth);
+}
+
+.save-image-modal__shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 720px;
+  height: 100%;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  gap: 12px;
+}
+
+.save-image-modal__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.save-image-modal__title {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: clamp(1.9rem, 6vw, 2.35rem);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--thread);
+}
+
+.save-image-modal__topbar-spacer {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+
+.save-image-modal__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 8px;
+}
+
+.save-image-modal__preview-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 2px 0;
+}
+
+.save-image-modal__tag-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  width: 100%;
+  flex-shrink: 0;
+  padding: 0 4px;
+}
+
+.save-image-modal__tag-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--thread-soft);
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.save-image-modal__tag-label svg {
+  color: var(--thread-gold);
+}
+
+.save-image-modal__tag-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.save-image-modal__tag-opt {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 44px;
+  min-width: 48px;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--thread-soft);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.94rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--motion-subtle) ease-out;
+}
+
+.save-image-modal__tag-opt:hover {
+  color: var(--thread);
+}
+
+.save-image-modal__tag-opt--active {
+  color: var(--thread-gold);
+}
+
+.save-image-modal__tag-line {
+  display: block;
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: center;
+  transition:
+    opacity var(--motion-subtle) ease-out,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.save-image-modal__tag-line--active {
+  opacity: 0.92;
+  transform: scaleX(1);
+}
+
+.save-image-modal__canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 18px 40px -18px var(--cloth-shadow);
+}
+
+.save-image-modal__canvas--hidden {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.save-image-modal__status {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--thread-soft);
+}
+
+.save-image-modal__frame-meta {
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.save-image-modal__frame-name {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--thread);
+}
+
+.save-image-modal__frame-desc {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.88rem;
+  color: var(--thread-soft);
+}
+
+.save-image-modal__error {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  color: var(--thread-gold);
+}
+
+.save-image-modal__feedback {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.88rem;
+  color: var(--thread-gold);
+}
+
+.save-image-modal__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.save-image-modal__strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 8px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+
+.save-image-modal__frame-card {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 5px;
+  min-width: 92px;
+  min-height: 78px;
+  padding: 8px 10px;
+  border: 1px dashed color-mix(in srgb, var(--thread-soft) 40%, transparent);
+  border-radius: 12px;
+  background-color: var(--cloth-light);
+  color: var(--thread-soft);
+  cursor: pointer;
+  scroll-snap-align: start;
+  touch-action: manipulation;
+  transition:
+    border-color var(--motion-subtle) ease-out,
+    color var(--motion-subtle) ease-out,
+    transform var(--motion-subtle) ease-out;
+}
+
+.save-image-modal__frame-card:hover {
+  color: var(--thread);
+  border-color: color-mix(in srgb, var(--thread-gold) 70%, transparent);
+}
+
+.save-image-modal__frame-card--active {
+  color: var(--thread-gold);
+  border-style: solid;
+  border-color: var(--thread-gold);
+  background-color: color-mix(in srgb, var(--thread-gold) 12%, var(--cloth-light));
+}
+
+.save-image-modal__frame-card:active {
+  transform: scale(0.96);
+}
+
+.save-image-modal__frame-icon {
+  width: 30px;
+  height: 34px;
+  display: block;
+}
+
+.save-image-modal__frame-label {
+  font-family: var(--font-ui);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.15;
+  text-align: center;
+  max-width: 82px;
+}
+
+.save-image-modal__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding-top: 2px;
+}
+
+.save-image-modal__save-wrap {
+  display: inline-flex;
+  transform: rotate(calc(var(--tilt-action) * 0.5));
+  transition: transform var(--motion-subtle) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.save-image-modal__save-wrap:hover {
+  transform: rotate(calc(var(--tilt-action) * 0.5)) scale(1.03);
+}
+
+.save-image-modal__save-wrap:active {
+  transform: rotate(calc(var(--tilt-action) * 0.5)) scale(0.97);
+}
+
+.save-image-modal__save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 176px;
+  min-height: 52px;
+  padding: 10px 30px;
+  border: none;
+  background: transparent;
+  color: var(--patch-action-text, var(--thread-gold));
+  font-family: var(--font-hand);
+  font-size: 1.85rem;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity var(--motion-subtle) ease-out;
+}
+
+.save-image-modal__save-btn svg {
+  flex-shrink: 0;
+  transform: translateY(-1px);
+}
+
+.save-image-modal__share-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 64px;
+  min-height: 44px;
+  padding: 4px 10px;
+  border: none;
+  background: transparent;
+  color: var(--thread-gold);
+  font-family: var(--font-ui);
+  font-size: 0.94rem;
+  font-weight: 500;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity var(--motion-subtle) ease-out;
+}
+
+.save-image-modal__share-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.save-image-modal__share-btn:hover:not(:disabled) {
+  opacity: 0.82;
+}
+
+.save-image-modal__save-btn:disabled,
+.save-image-modal__share-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save-image-modal__tag-opt,
+  .save-image-modal__tag-line,
+  .save-image-modal__frame-card,
+  .save-image-modal__save-wrap,
+  .save-image-modal__save-btn,
+  .save-image-modal__share-btn {
+    transition: none;
+  }
+}

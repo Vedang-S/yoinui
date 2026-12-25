@@ -5,6 +5,7 @@ import {
   getFriendIdentity,
   getFriendsDisplaySettings,
   getMonthEntries,
+  getMonthFavouriteStar,
   getSwipeHintDismissed,
   loadDraft,
   saveSwipeHintDismissed,
@@ -447,6 +448,7 @@ export function SkyScreen({
   const [settingsInitialTab, setSettingsInitialTab] = useState('themes');
   const [selectedDateKey, setSelectedDateKey] = useState(null);
   const [selectedMemory, setSelectedMemory] = useState(null);
+  const [selectedMonthFavourite, setSelectedMonthFavourite] = useState(null);
   const [memoryLoading, setMemoryLoading] = useState(false);
   const [memoryError, setMemoryError] = useState(null);
 
@@ -815,6 +817,7 @@ export function SkyScreen({
 
     setSelectedDateKey(dateKey);
     setSelectedMemory(null);
+    setSelectedMonthFavourite(null);
     setMemoryLoading(true);
     setMemoryError(null);
     setActiveSheet('memory');
@@ -823,6 +826,11 @@ export function SkyScreen({
       const result = await getEntryWithMedia(dateKey);
       if (memoryRequestRef.current !== requestId) return;
       setSelectedMemory(result);
+      if (result?.entry?.monthKey) {
+        const monthFav = await getMonthFavouriteStar(result.entry.monthKey);
+        if (memoryRequestRef.current !== requestId) return;
+        setSelectedMonthFavourite(monthFav);
+      }
     } catch (err) {
       if (memoryRequestRef.current !== requestId) return;
       setMemoryError(
@@ -895,7 +903,7 @@ export function SkyScreen({
   };
 
   const handleToggleFavourite = useCallback(async (entry) => {
-    if (!entry?.dateKey || !entry?.monthKey) return;
+    if (!entry?.dateKey || !entry?.monthKey) return null;
     try {
       const { favourite } = await toggleMonthFavouriteStar(
         entry.monthKey,
@@ -905,6 +913,9 @@ export function SkyScreen({
         prev?.entry?.dateKey === entry.dateKey
           ? { ...prev, entry: { ...prev.entry, favourite } }
           : prev,
+      );
+      setSelectedMonthFavourite(
+        favourite ? { ...entry, favourite: true } : null,
       );
       setMonthEntries((prev) =>
         prev.map((row) => {
@@ -917,8 +928,10 @@ export function SkyScreen({
           return row;
         }),
       );
+      return { favourite };
     } catch {
       // Leave current state intact if IndexedDB update fails
+      return null;
     }
   }, []);
 
@@ -1271,6 +1284,7 @@ export function SkyScreen({
             dateKey={selectedDateKey}
             entry={selectedMemory?.entry ?? null}
             media={selectedMemory?.media ?? []}
+            monthFavourite={selectedMonthFavourite}
             friendStars={selectedDateFriendStars}
             todayDateKey={today.dateKey}
             isLoading={memoryLoading}

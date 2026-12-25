@@ -362,6 +362,28 @@ export function countKeepsakeCategories(entries = [], mediaSummaryByDate = {}) {
 }
 
 /**
+ * Returns the conflicting kept-close entry in the same month if the user tries
+ * to mark a different star as kept close, or null when no switch is needed.
+ *
+ * @param {object | null | undefined} entry
+ * @param {object | null | undefined} monthFavourite
+ * @returns {object | null}
+ */
+export function getKeepCloseConflict(entry, monthFavourite) {
+  if (
+    !entry ||
+    !monthFavourite ||
+    entry.favourite ||
+    !monthFavourite.favourite ||
+    monthFavourite.monthKey !== entry.monthKey ||
+    monthFavourite.dateKey === entry.dateKey
+  ) {
+    return null;
+  }
+  return monthFavourite;
+}
+
+/**
  * Returns a calm, time-of-day greeting for the Keepsake Drawer header.
  *
  * @param {Date} [now]

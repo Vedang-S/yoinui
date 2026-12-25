@@ -207,6 +207,26 @@ export async function saveWalkthroughSeen() {
 }
 
 /**
+ * Checks whether the one-time "tap star to keep close" tip has been shown.
+ *
+ * @returns {Promise<boolean>}
+ */
+export async function getKeepCloseHintSeen() {
+  const record = await db.settings.get('keepCloseHintSeen');
+  return Boolean(record?.value);
+}
+
+/**
+ * Persists that the one-time "tap star to keep close" tip has been seen.
+ */
+export async function saveKeepCloseHintSeen() {
+  await db.settings.put({
+    key: 'keepCloseHintSeen',
+    value: true,
+  });
+}
+
+/**
  * Reads friends display preferences for the monthly sky calendar.
  *
  * @returns {Promise<{ showOnCalendar: boolean }>}
@@ -304,6 +324,18 @@ export async function getLastBackupAt() {
   return typeof record?.value === 'number' && Number.isFinite(record.value)
     ? record.value
     : null;
+}
+
+/**
+ * Reads the single star currently marked "kept close" for a given month, or null.
+ *
+ * @param {string} monthKey
+ * @returns {Promise<object | null>}
+ */
+export async function getMonthFavouriteStar(monthKey) {
+  if (!monthKey) return null;
+  const monthRows = await db.entries.where('monthKey').equals(monthKey).toArray();
+  return monthRows.find((row) => Boolean(row.favourite)) ?? null;
 }
 
 /**
